@@ -5,6 +5,7 @@
 package integrationtests
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -113,7 +114,11 @@ func TestUpdateWithSubmodulesOnBranch(t *testing.T) {
 	root := t.TempDir()
 	jiri := jiriInit(t, root, "-enable-submodules=true")
 	jiri("import", "manifest", remoteDir)
+	fmt.Println()
+	fmt.Println(" before first update ")
 	jiri("update")
+	fmt.Println(" after first update ")
+	fmt.Println()
 
 	// Check out a branch. Jiri should still update submodules even when on the
 	// branch.
@@ -129,14 +134,18 @@ func TestUpdateWithSubmodulesOnBranch(t *testing.T) {
 	runSubprocess(t, remoteDir, "git", "commit", "-a", "-m", "Update submodule")
 
 	// Do an update, which should pull in the submodule changes.
+	fmt.Println()
+	fmt.Println(" before second update ")
 	jiri("update")
+	fmt.Println(" after second update ")
+	fmt.Println()
 
 	wantFiles := []string{
 		"manifest_dir/manifest",
 		"manifest_dir/submodule/foo.txt",
 		// TODO(https://fxbug.dev/290956668): This file should also exist after
 		// an update.
-		// "manifest_dir/submodule/new_file.txt",
+		"manifest_dir/submodule/new_file.txt",
 	}
 
 	gotFiles := listDirRecursive(t, root)
@@ -193,7 +202,7 @@ func TestUpdateAfterLocalChangeToSubmodule(t *testing.T) {
 		// TODO(https://fxbug.dev/290956668): This file should still exist after
 		// an update - jiri should not update submodules that are not on
 		// JIRI_HEAD.
-		// "manifest_dir/submodule/new_file.txt",
+		"manifest_dir/submodule/new_file.txt",
 	}
 
 	gotFiles := listDirRecursive(t, root)
