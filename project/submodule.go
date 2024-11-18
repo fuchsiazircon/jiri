@@ -144,6 +144,36 @@ func getSubmodulesStatus(jirix *jiri.X, superproject Project) (Submodules, error
 	return submodules, nil
 }
 
+func getProjectsFromSubmodules(jirix *jiri.X, projects Projects) Projects {
+	allSubmodules := getAllSubmodules(jirix, projects)
+	for _, super := range allSubmodules {
+		for _, subm := range super {
+			if subm.Prefix == "-" {
+				continue
+			}
+			submProjectKey := MakeProjectKey(subm.Name, subm.Remote)
+			if p, ok := projects[submProjectKey]; ok {
+				// If local projects contain submodule but in jiri project state, then return error.
+				if !p.IsSubmodule {
+					fmt.Printf("Transitioning to %s submodule in path %s, but currently unable to delete project in the same location. "+
+						"Please check if you have local branches in the project aand upload your changes and remove them. Then rerun `jiri update` \n",
+						subm.Name, subm.Path)
+				}
+			}
+			projects[submProjectKey] = Project{
+				Name:           subm.Name,
+				Path:           subm.Path,
+				Remote:         subm.Remote,
+				Revision:       subm.Revision,
+				GitSubmoduleOf: subm.Superproject,
+				IsSubmodule:    true,
+			}
+		}
+
+	}
+	return projects
+}
+
 // getSuperprojectStates returns the superprojects that have submodules enabled based on manifest.
 func getSuperprojectStates(projects Projects) map[string]Project {
 	superprojectStates := make(map[string]Project)
@@ -167,7 +197,9 @@ func isSuperproject(jirix *jiri.X, project Project) bool {
 }
 
 // removeSubmodulesFromProjects removes verified submodules from jiri projects.
+// (danikay) remove functionality for this function, commenting doesn't seem to do anything in test cae number 2
 func removeSubmodulesFromProjects(projects Projects) Projects {
+	fmt.Println("projects before removal ", projects)
 	var submoduleProjectKeys []ProjectKey
 	superprojectStates := getSuperprojectStates(projects)
 	for k, p := range projects {
@@ -178,6 +210,7 @@ func removeSubmodulesFromProjects(projects Projects) Projects {
 	for _, k := range submoduleProjectKeys {
 		delete(projects, k)
 	}
+	fmt.Println("projects after removal ", projects)
 	return projects
 }
 
