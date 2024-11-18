@@ -1506,6 +1506,22 @@ func UpdateUniverse(jirix *jiri.X, params UpdateUniverseParams) (e error) {
 
 		// Determine the set of remote projects and match them up with the locals.
 		remoteProjects, hooks, pkgs, err := LoadUpdatedManifest(jirix, localProjects, params.LocalManifest)
+
+		// Add submodules to remoteProjects and localProjects
+		// Previously, syncProjectMaster was run once per git superproject, and the funciton handled all the submodules
+		// associated with the project. Now, we would like to run the function once per submodule as well, to try to
+		// close the gap between the difference in jiri behavior for git vs jiri managed projects so that jiri behavior
+		// is more predictable overall.
+		localSubmodules := getProjectsFromSubmodules(jirix, localProjects)
+		for k, v := range localSubmodules {
+			localProjects[k] = v
+		}
+
+		remoteSubmodules := getProjectsFromSubmodules(jirix, remoteProjects)
+		for k, v := range remoteSubmodules {
+			remoteProjects[k] = v
+		}
+
 		MatchLocalWithRemote(localProjects, remoteProjects)
 
 		if err != nil {
@@ -1949,25 +1965,30 @@ func GetHeadRevision(project Project) (string, error) {
 		return "", err
 	}
 	// Having a specific revision trumps everything else.
-	if project.Revision != "HEAD" {
-		return project.Revision, nil
-	}
+	// ATTN danikay toggling this block makes all tests pass
+	// TestUpdateAfterLocalChangeToSubmodule FAIL when below is commented out
+	// if project.Revision != "HEAD" {
+	// 	return project.Revision, nil
+	// }
 	return "remotes/origin/" + project.RemoteBranch, nil
 }
 
 func checkoutHeadRevision(jirix *jiri.X, project Project, forceCheckout bool) error {
 	revision, err := GetHeadRevision(project)
+	fmt.Println("checkout head revision for project: ", project.Name, " revision: ", revision)
 	if err != nil {
 		return err
 	}
 	git := gitutil.New(jirix, gitutil.RootDirOpt(project.Path))
 	opts := []gitutil.CheckoutOpt{
+		// ATTN danikay if I comment out the below line, neither file in the submodule shows up after jiri update
 		gitutil.RecurseSubmodulesOpt(project.GitSubmodules && jirix.EnableSubmodules),
 		gitutil.DetachOpt(true),
 		gitutil.ForceOpt(forceCheckout),
 	}
 	err = git.Checkout(revision, opts...)
 	if err == nil {
+		fmt.Println("checkout completed successfully")
 		return nil
 	}
 	jirix.Logger.Debugf("Checkout %s to head revision %s failed, fallback to fetch: %v", project.Name, revision, err)
@@ -1992,7 +2013,8 @@ func tryRebase(jirix *jiri.X, project Project, branch string) (bool, error) {
 
 // syncProjectMaster checks out latest detached head if project is on one
 // else it rebases current branch onto its tracking branch
-func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool) error {
+func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, snapshot bool) error {
+	fmt.Println("running syncprojectmaster for project : ", project.Name)
 	cwd := jirix.Cwd
 	relativePath, err := filepath.Rel(cwd, project.Path)
 	if err != nil {
@@ -2055,18 +2077,6 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 			if err := checkoutHeadRevision(jirix, project, false); err != nil {
 				// This should not happen, panic
 				panic(fmt.Sprintf("for project %s(%s), not able to checkout head revision: %s", project.Name, relativePath, err))
-			}
-		}()
-	} else if rebaseAll {
-		// This should run after program exit so that original branch can be restored
-		// This also restores submodule original branch.
-		defer func() {
-			if err := scm.Checkout(state.CurrentBranch.Name,
-				gitutil.RecurseSubmodulesOpt(project.GitSubmodules && jirix.EnableSubmodules),
-				gitutil.RebaseSubmodulesOpt(rebaseSubmodules),
-			); err != nil {
-				// This should not happen, panic
-				panic(fmt.Sprintf("for project %s(%s), not able to checkout branch %q: %s", project.Name, relativePath, state.CurrentBranch.Name, err))
 			}
 		}()
 	}
@@ -2161,12 +2171,12 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 				jirix.Logger.Debugf("For project %q, rebased your local branch %q on %q", project.Name, branch.Name, tracking.Name)
 				if project.GitSubmodules && jirix.EnableSubmodules {
 					jirix.Logger.Debugf("Checking out submodules for superproject %q after rebasing", project.Name)
-					if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
-						msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
-						jirix.Logger.Errorf(msg)
-						jirix.IncrementFailures()
-						continue
-					}
+					// if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
+					// 	msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
+					// 	jirix.Logger.Errorf(msg)
+					// 	jirix.IncrementFailures()
+					// 	continue
+					// }
 				} else {
 					continue
 				}
@@ -2188,19 +2198,6 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 					break
 				}
 
-				if err := scm.Checkout(branch.Name,
-					gitutil.RecurseSubmodulesOpt(project.GitSubmodules && jirix.EnableSubmodules),
-					gitutil.RebaseSubmodulesOpt(rebaseSubmodules),
-				); err != nil {
-					msg := fmt.Sprintf("For project %s(%s), not able to rebase your untracked branch %q onto JIRI_HEAD.", project.Name, relativePath, branch.Name)
-					msg += "\nPlease do it manually\n\n"
-					if project.GitSubmodules && jirix.EnableSubmodules {
-						msg += "\nPlease run 'git submodule update --init' after rebasing manually.\n\n"
-					}
-					jirix.Logger.Errorf(msg)
-					jirix.IncrementFailures()
-					continue
-				}
 				rebaseSuccess, err := tryRebase(jirix, project, headRevision)
 				if err != nil {
 					return err
@@ -2209,12 +2206,12 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 					jirix.Logger.Debugf("For project %q, rebased your untracked branch %q on %q", project.Name, branch.Name, headRevision)
 					if project.GitSubmodules && jirix.EnableSubmodules {
 						jirix.Logger.Debugf("Checking out submodules for superproject %q after rebasing untracked branch", project.Name)
-						if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
-							msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
-							jirix.Logger.Errorf(msg)
-							jirix.IncrementFailures()
-							continue
-						}
+						// if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
+						// 	msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
+						// 	jirix.Logger.Errorf(msg)
+						// 	jirix.IncrementFailures()
+						// 	continue
+						// }
 					} else {
 						continue
 					}
@@ -2598,11 +2595,13 @@ func updateProjects(jirix *jiri.X, localProjects, remoteProjects Projects, hooks
 	if err := setRemoteHeadRevisions(jirix, remoteProjects, localProjects); err != nil {
 		return err
 	}
+
 	// When user have submodules enabled, we remove all submodules that have superproject turned on. Submodules state will be
 	// updated from superproject git submodule update directly.
-	if jirix.EnableSubmodules {
-		removeSubmodulesFromProjects(remoteProjects)
-	}
+	// (danikay) Temporary comment, eventual delete
+	// if jirix.EnableSubmodules {
+	// 	removeSubmodulesFromProjects(remoteProjects)
+	// }
 
 	ops := computeOperations(jirix, localProjects, remoteProjects, states, params.RebaseTracked, params.RebaseUntracked, params.RebaseAll, params.RebaseSubmodules, snapshot)
 
@@ -2704,6 +2703,7 @@ func updateProjects(jirix *jiri.X, localProjects, remoteProjects Projects, hooks
 	} else if len(projectStatuses) != 0 {
 		msg := "Projects with local changes and/or not on JIRI_HEAD:"
 		for _, p := range projectStatuses {
+			fmt.Println("project statuses: ", p)
 			relativePath, err := filepath.Rel(jirix.Cwd, p.Project.Path)
 			if err != nil {
 				// Just use the full path if an error occurred.
@@ -2801,6 +2801,7 @@ type ProjectStatus struct {
 	Changes      string
 }
 
+// ATTN danikay do submodule projects properly go through this fucntion
 func getProjectStatus(jirix *jiri.X, ps Projects) ([]ProjectStatus, error) {
 	jirix.TimerPush("jiri status")
 	defer jirix.TimerPop()

@@ -922,6 +922,7 @@ func (g *Git) FetchRefspec(remote, refspec string, opts ...FetchOpt) error {
 
 // FilesWithUncommittedChanges returns the list of files that have
 // uncommitted changes.
+// ATTN danikay this returns nothing for submodules
 func (g *Git) FilesWithUncommittedChanges() ([]string, error) {
 	out, err := g.runOutput("diff", "--name-only", "--no-ext-diff")
 	if err != nil {
@@ -931,6 +932,11 @@ func (g *Git) FilesWithUncommittedChanges() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	out3, err := g.runOutput("diff", "--submodule=log")
+	if err != nil {
+		return nil, err
+	}
+	fmt.Println("git diff for subm: ", out3)
 	return append(out, out2...), nil
 }
 
