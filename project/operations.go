@@ -391,7 +391,7 @@ func (op moveOperation) Run(jirix *jiri.X) error {
 			return fmtError(err)
 		}
 	}
-	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.rebaseSubmodules, op.snapshot); err != nil {
+	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.snapshot); err != nil {
 		return err
 	}
 	return writeMetadata(jirix, op.project, op.project.Path)
@@ -487,7 +487,7 @@ func (op changeRemoteOperation) Run(jirix *jiri.X) error {
 		return err
 	}
 
-	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.rebaseSubmodules, op.snapshot); err != nil {
+	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.snapshot); err != nil {
 		return err
 	}
 
@@ -517,7 +517,7 @@ func (op updateOperation) Kind() string {
 }
 
 func (op updateOperation) Run(jirix *jiri.X) error {
-	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.rebaseSubmodules, op.snapshot); err != nil {
+	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.snapshot); err != nil {
 		return err
 	}
 	// If we enabled submodules and current project is a superproject, we need to remove initial branches and foo branch.
@@ -727,6 +727,7 @@ func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, st
 	return result
 }
 
+// (danikay) this thing doesn't compute an op for a submodule, rude
 func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool) operation {
 	switch {
 	case local == nil && remote != nil:
@@ -738,13 +739,13 @@ func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebas
 	case local != nil && remote == nil:
 		// When submodules are enabled, all submodules are removed from remote projects, so submodules from remote are nil.
 		// We skip operations on submodules when we enabled submodules and rely on superproject updates.
-		if jirix.EnableSubmodules && local.IsSubmodule {
-			return nullOperation{commonOperation{
-				project: *local,
-				source:  local.Path,
-				state:   *state,
-			}}
-		}
+		// if jirix.EnableSubmodules && local.IsSubmodule {
+		// 	return nullOperation{commonOperation{
+		// 		project: *local,
+		// 		source:  local.Path,
+		// 		state:   *state,
+		// 	}}
+		// }
 		return deleteOperation{commonOperation{
 			destination: "",
 			project:     *local,
@@ -806,12 +807,12 @@ func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebas
 			}, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot}
 		// No need to update projects when current project exists as a submodule
 		case jirix.EnableSubmodules && local.IsSubmodule:
-			return nullOperation{commonOperation{
+			return updateOperation{commonOperation{
 				destination: remote.Path,
 				project:     *remote,
 				source:      local.Path,
 				state:       *state,
-			}}
+			}, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot}
 		case snapshot && local.Revision != remote.Revision:
 			return updateOperation{commonOperation{
 				destination: remote.Path,

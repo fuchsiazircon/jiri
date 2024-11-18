@@ -317,11 +317,14 @@ func (g *Git) Checkout(ref string, opts ...CheckoutOpt) error {
 	}
 	// Update all submodules, both current and new.
 	// Un-initialized submodules are updated one by one.
+	fmt.Println("recursesubmodules: ", recurseSubmodules, "rebasesubmodules: ", rebaseSubmodules)
 	if recurseSubmodules {
-		if err := g.SubmoduleUpdateAll(bool(rebaseSubmodules)); err != nil {
-			return err
-		}
+		fmt.Println("submdoule update all because recursesubmodules")
+		// if err := g.SubmoduleUpdateAll(bool(rebaseSubmodules)); err != nil {
+		// 	return err
+		// }
 	}
+	fmt.Println("completed git checkout")
 	return nil
 }
 
