@@ -381,6 +381,7 @@ func (op moveOperation) Kind() string {
 }
 
 func (op moveOperation) Run(jirix *jiri.X) error {
+	fmt.Println(" moveOperation run for project : ", op.project.Name)
 	if op.project.LocalConfig.Ignore {
 		jirix.Logger.Warningf("Project %s(%s) won't be moved or updated  due to its local-config\n\n", op.project.Name, op.source)
 		return nil
@@ -391,7 +392,7 @@ func (op moveOperation) Run(jirix *jiri.X) error {
 			return fmtError(err)
 		}
 	}
-	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.rebaseSubmodules, op.snapshot); err != nil {
+	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.snapshot); err != nil {
 		return err
 	}
 	return writeMetadata(jirix, op.project, op.project.Path)
@@ -441,6 +442,7 @@ func (op changeRemoteOperation) Kind() string {
 }
 
 func (op changeRemoteOperation) Run(jirix *jiri.X) error {
+	fmt.Println("changeRemoteOperation run for project : ", op.project.Name)
 	if op.project.LocalConfig.Ignore || op.project.LocalConfig.NoUpdate {
 		jirix.Logger.Warningf("Project %s(%s) won't be updated due to its local-config. It has a changed remote\n\n", op.project.Name, op.project.Path)
 		return nil
@@ -487,7 +489,7 @@ func (op changeRemoteOperation) Run(jirix *jiri.X) error {
 		return err
 	}
 
-	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.rebaseSubmodules, op.snapshot); err != nil {
+	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.snapshot); err != nil {
 		return err
 	}
 
@@ -516,8 +518,10 @@ func (op updateOperation) Kind() string {
 	return updateOpKind
 }
 
+// (danikay) why this only run sometimes ><
 func (op updateOperation) Run(jirix *jiri.X) error {
-	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.rebaseSubmodules, op.snapshot); err != nil {
+	fmt.Println(" updateOperation run for project : ", op.project.Name)
+	if err := syncProjectMaster(jirix, op.project, op.state, op.rebaseTracked, op.rebaseUntracked, op.rebaseAll, op.snapshot); err != nil {
 		return err
 	}
 	// If we enabled submodules and current project is a superproject, we need to remove initial branches and foo branch.
@@ -691,6 +695,7 @@ func (ops operations) Swap(i, j int) {
 // In the case of submodules, computeOperation will check for necessary
 // deletions of jiri projects and initialize submodules in place of projects.
 func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, states map[ProjectKey]*ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool) operations {
+	fmt.Println("operations.go computeOperations")
 	result := operations{}
 	allProjects := map[ProjectKey]bool{}
 	for _, p := range localProjects {
@@ -722,35 +727,41 @@ func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, st
 			state = s
 		}
 		result = append(result, computeOp(jirix, local, remote, state, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot))
+		fmt.Println(" operation result, ", result)
 	}
 	sort.Sort(result)
 	return result
 }
 
+// (danikay) this thing doesn't compute an op for a submodule, rude
 func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool) operation {
+	fmt.Println("computeOp for project: ", remote.Name)
 	switch {
 	case local == nil && remote != nil:
+		fmt.Println("local is nil, remote isn't nil")
 		return createOperation{commonOperation{
 			destination: remote.Path,
 			project:     *remote,
 			source:      "",
 		}}
 	case local != nil && remote == nil:
+		fmt.Println("local isnt nil, remote is nil")
 		// When submodules are enabled, all submodules are removed from remote projects, so submodules from remote are nil.
 		// We skip operations on submodules when we enabled submodules and rely on superproject updates.
-		if jirix.EnableSubmodules && local.IsSubmodule {
-			return nullOperation{commonOperation{
-				project: *local,
-				source:  local.Path,
-				state:   *state,
-			}}
-		}
+		// if jirix.EnableSubmodules && local.IsSubmodule {
+		// 	return nullOperation{commonOperation{
+		// 		project: *local,
+		// 		source:  local.Path,
+		// 		state:   *state,
+		// 	}}
+		// }
 		return deleteOperation{commonOperation{
 			destination: "",
 			project:     *local,
 			source:      local.Path,
 		}}
 	case local != nil && remote != nil:
+		fmt.Println("local isnt nil, remote isn't nil")
 		// When we are switching from submodules to projects, submodules are all removed and all projects need to be created new.
 		if !jirix.EnableSubmodules && local.IsSubmodule {
 			return createOperation{commonOperation{
@@ -782,6 +793,7 @@ func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebas
 		}
 		switch {
 		case local.Remote != remote.Remote:
+			fmt.Println("local remote != remote remote")
 			return changeRemoteOperation{commonOperation{
 				destination: remote.Path,
 				project:     *remote,
@@ -789,6 +801,7 @@ func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebas
 				state:       *state,
 			}, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot}
 		case local.Path != remote.Path:
+			fmt.Println("local path != remote path")
 			if remote.Path == jirix.Root {
 				return createOperation{commonOperation{
 					destination: remote.Path,
@@ -806,12 +819,12 @@ func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebas
 			}, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot}
 		// No need to update projects when current project exists as a submodule
 		case jirix.EnableSubmodules && local.IsSubmodule:
-			return nullOperation{commonOperation{
+			return updateOperation{commonOperation{
 				destination: remote.Path,
 				project:     *remote,
 				source:      local.Path,
 				state:       *state,
-			}}
+			}, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot}
 		case snapshot && local.Revision != remote.Revision:
 			return updateOperation{commonOperation{
 				destination: remote.Path,
@@ -1036,6 +1049,7 @@ func runDeleteOperations(jirix *jiri.X, ops []deleteOperation, gc bool) error {
 }
 
 func runMoveOperations(jirix *jiri.X, ops []moveOperation) error {
+	fmt.Println("run runMoveOperations")
 	jirix.TimerPush("move operations")
 	defer jirix.TimerPop()
 	parentSrcPath := ""
@@ -1060,6 +1074,7 @@ func runMoveOperations(jirix *jiri.X, ops []moveOperation) error {
 }
 
 func runCommonOperations(jirix *jiri.X, ops operations, loglevel log.LogLevel) error {
+	fmt.Println("run runCommonOperations")
 	jirix.TimerPush("common operations")
 	defer jirix.TimerPop()
 	for _, op := range ops {
