@@ -79,10 +79,12 @@ Usage:
 }
 
 func (c *updateCmd) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {
+	fmt.Println("Execute update.go")
 	return executeWrapper(ctx, c.run, c.topLevelFlags, f.Args())
 }
 
 func (c *updateCmd) run(jirix *jiri.X, args []string) error {
+	fmt.Println("update.go updateCmd run ")
 	if len(args) > 1 {
 		return jirix.UsageErrorf("unexpected number of arguments")
 	}
