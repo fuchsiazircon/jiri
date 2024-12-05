@@ -150,7 +150,7 @@ func (c *updateCmd) run(jirix *jiri.X, args []string) error {
 	}
 
 	if jirix.Failures() != 0 {
-		return fmt.Errorf("Project update completed with non-fatal errors")
+		return fmt.Errorf("Project update completed with non-fatal errors. Try running `git submdoule update` if submodule projects are causing the issue.")
 	}
 
 	if err := project.WriteUpdateHistoryLog(jirix); err != nil {
