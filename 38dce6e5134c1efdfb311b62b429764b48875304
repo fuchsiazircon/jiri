@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "81862d5d_e4050981",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-06T19:41:28Z",
+      "side": 1,
+      "message": "This is a pretty generic error... any way we could add it in a place more specific to this failure mode to avoid suggesting `git submodule update` when something unrelated goes wrong?",
+      "revId": "38dce6e5134c1efdfb311b62b429764b48875304",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d0bb2169_0b7db3f1",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-06T19:41:28Z",
+      "side": 1,
+      "message": "Typo :)",
+      "range": {
+        "startLine": 153,
+        "startChar": 86,
+        "endLine": 153,
+        "endChar": 95
+      },
+      "revId": "38dce6e5134c1efdfb311b62b429764b48875304",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
