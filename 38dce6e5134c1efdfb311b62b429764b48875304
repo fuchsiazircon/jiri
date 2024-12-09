@@ -39,6 +39,30 @@
       },
       "revId": "38dce6e5134c1efdfb311b62b429764b48875304",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2b122dba_3aa6d27f",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2024-12-09T22:52:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d0bb2169_0b7db3f1",
+      "range": {
+        "startLine": 153,
+        "startChar": 86,
+        "endLine": 153,
+        "endChar": 95
+      },
+      "revId": "38dce6e5134c1efdfb311b62b429764b48875304",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
