@@ -50,6 +50,30 @@
       ],
       "revId": "1067ac5814ae1871a1681b9776c6fc7e9d27a13b",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c937777_ed84f316",
+        "filename": "gitutil/git.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2024-12-10T20:02:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "af1e0c72_ed28d154",
+      "range": {
+        "startLine": 288,
+        "startChar": 33,
+        "endLine": 288,
+        "endChar": 39
+      },
+      "revId": "1067ac5814ae1871a1681b9776c6fc7e9d27a13b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
