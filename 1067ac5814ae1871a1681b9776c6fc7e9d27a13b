@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af1e0c72_ed28d154",
+        "filename": "gitutil/git.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-10T19:48:55Z",
+      "side": 1,
+      "message": "Nit: replace \"branch\" with \"ref\" here and in the argument name.",
+      "range": {
+        "startLine": 288,
+        "startChar": 33,
+        "endLine": 288,
+        "endChar": 39
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "9d371339_d919af55",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "gitutil/git.go",
+              "range": {
+                "startLine": 288,
+                "startChar": 0,
+                "endLine": 290,
+                "endChar": 0
+              },
+              "replacement": "// Checkout checks out the given ref.\nfunc (g *Git) Checkout(ref string, opts ...CheckoutOpt) error {\n"
+            },
+            {
+              "path": "gitutil/git.go",
+              "range": {
+                "startLine": 314,
+                "startChar": 0,
+                "endLine": 315,
+                "endChar": 0
+              },
+              "replacement": "\targs \u003d append(args, ref)\n"
+            }
+          ]
+        }
+      ],
+      "revId": "1067ac5814ae1871a1681b9776c6fc7e9d27a13b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
