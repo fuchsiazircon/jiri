@@ -880,10 +880,10 @@ func CheckoutSnapshot(jirix *jiri.X, snapshot string, gc, runHooks, fetchPkgs bo
 		FetchPackages:        fetchPkgs,
 		PackagesToSkip:       pkgsToSkip,
 	}
-	if err := updateProjects(jirix, localProjects, remoteProjects, hooks, pkgs, true /*snapshot*/, params); err != nil {
+	if err := WriteUpdateHistorySnapshot(jirix, hooks, pkgs, false); err != nil {
 		return err
 	}
-	return WriteUpdateHistorySnapshot(jirix, hooks, pkgs, false)
+	return updateProjects(jirix, localProjects, remoteProjects, hooks, pkgs, true /*snapshot*/, params)
 }
 
 // LoadSnapshotFile loads the specified snapshot manifest.  If the snapshot
