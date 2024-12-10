@@ -16,6 +16,24 @@
       "message": "dis better?",
       "revId": "58673760a34a5974643548f22392b1c0ec311538",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "49562236_44f0cf98",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-10T02:37:38Z",
+      "side": 1,
+      "message": "Yeah LGTM!",
+      "parentUuid": "5fa92dba_da765d97",
+      "revId": "58673760a34a5974643548f22392b1c0ec311538",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
