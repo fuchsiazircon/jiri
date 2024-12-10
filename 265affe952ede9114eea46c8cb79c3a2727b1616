@@ -33,6 +33,24 @@
       "message": "This is only one of two codepaths we need to modify - `jiri update` either calls `CheckoutSnapshot()` or (much more commonly) `UpdateUniverse()`, so we need to make sure both codepaths are fixed: https://source.corp.google.com/h/turquoise-internal/infra/+/main:jiri/cmd/jiri/subcommands/update.go;l\u003d108-135;drc\u003d44a6093721c1f5ac396b33491bb348370e4b25fa\n\nBoth of those functions call into `updateProjects()`, so I think it\u0027s in that function that we\u0027ll want to make the change.\n\nI think it would be ok to move the `WriteUpdateHistorySnapshot()` calls (currently duplicated between this file and jiri/cmd/jiri/subcommands/update.go) into a single place in `updateProjects()`.",
       "revId": "265affe952ede9114eea46c8cb79c3a2727b1616",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a2c69ee2_173b4587",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-10T22:21:39Z",
+      "side": 1,
+      "message": "It\u0027s not right, but hopefully the correct fix won\u0027t be too much more complicated 🤞",
+      "parentUuid": "a5225ad5_a8a7c9ab",
+      "revId": "265affe952ede9114eea46c8cb79c3a2727b1616",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
