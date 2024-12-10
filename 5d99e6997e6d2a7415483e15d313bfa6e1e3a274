@@ -1,0 +1,85 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7f538847_6a6367b8",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 141,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-10T23:01:18Z",
+      "side": 1,
+      "message": "Now we can delete this block since it\u0027s handled within `UpdateUniverse`.",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 141,
+        "endChar": 3
+      },
+      "revId": "5d99e6997e6d2a7415483e15d313bfa6e1e3a274",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9495b138_e9b99d8e",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 2736,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-10T23:01:18Z",
+      "side": 1,
+      "message": "Nit: don\u0027t mention specific hooks since they might change.\n```suggestion\n\t// Generate snapshot before running hooks so hooks can depend on the snapshot.\n```",
+      "revId": "5d99e6997e6d2a7415483e15d313bfa6e1e3a274",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "efa862b6_9dade307",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 2737,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-10T23:01:18Z",
+      "side": 1,
+      "message": "This is the `localManifest` argument, you can use `params.LocalManifest`.",
+      "range": {
+        "startLine": 2737,
+        "startChar": 58,
+        "endLine": 2737,
+        "endChar": 63
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "f51ff8fa_af93044d",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "project/project.go",
+              "range": {
+                "startLine": 2737,
+                "startChar": 0,
+                "endLine": 2738,
+                "endChar": 0
+              },
+              "replacement": "\tif err :\u003d WriteUpdateHistorySnapshot(jirix, hooks, pkgs, params.LocalManifest); err !\u003d nil {\n"
+            }
+          ]
+        }
+      ],
+      "revId": "5d99e6997e6d2a7415483e15d313bfa6e1e3a274",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
