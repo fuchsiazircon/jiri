@@ -6,9 +6,7 @@ package subcommands
 
 import (
 	"context"
-	"errors"
 	"flag"
-	"fmt"
 
 	"github.com/google/subcommands"
 	"go.fuchsia.dev/jiri"
@@ -101,22 +99,7 @@ func executeWrapper(ctx context.Context, f func(jirix *jiri.X, args []string) er
 		defer jirix.RunCleanup()
 		return f(jirix, args)
 	}()
-	return errToExitStatus(ctx, err)
-}
-
-func errToExitStatus(ctx context.Context, err error) subcommands.ExitStatus {
-	if err != nil {
-		env := cmdline.EnvFromContext(ctx)
-		if env != nil && env.Stderr != nil {
-			fmt.Fprintf(env.Stderr, "ERROR: %s\n", err)
-		}
-		var exitCodeErr cmdline.ErrExitCode
-		if errors.As(err, &exitCodeErr) {
-			return subcommands.ExitStatus(int(exitCodeErr))
-		}
-		return subcommands.ExitFailure
-	}
-	return subcommands.ExitSuccess
+	return cmdline.ExitCode(err)
 }
 
 // TODO(olivernewman): Add back support for printing help topics.

@@ -11,6 +11,7 @@ import (
 	"fmt"
 
 	"github.com/google/subcommands"
+	"go.fuchsia.dev/jiri/cmdline"
 	"go.fuchsia.dev/jiri/version"
 )
 
@@ -31,7 +32,7 @@ Usage:
 func (c *versionCmd) SetFlags(f *flag.FlagSet) {}
 
 func (c *versionCmd) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {
-	return errToExitStatus(ctx, c.run(ctx, f.Args()))
+	return cmdline.ExitCode(c.run(ctx, f.Args()))
 }
 
 func (c *versionCmd) run(ctx context.Context, args []string) error {

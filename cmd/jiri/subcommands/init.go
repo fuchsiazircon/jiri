@@ -17,6 +17,7 @@ import (
 	"github.com/google/subcommands"
 	"go.fuchsia.dev/jiri"
 	"go.fuchsia.dev/jiri/analytics_util"
+	"go.fuchsia.dev/jiri/cmdline"
 )
 
 const (
@@ -92,7 +93,7 @@ func (c *initCmd) SetFlags(f *flag.FlagSet) {
 }
 
 func (c *initCmd) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {
-	return errToExitStatus(ctx, c.run(ctx, f.Args()))
+	return cmdline.ExitCode(c.run(ctx, f.Args()))
 }
 
 func (c *initCmd) run(ctx context.Context, args []string) error {

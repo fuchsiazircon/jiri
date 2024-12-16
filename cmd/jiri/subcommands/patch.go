@@ -42,8 +42,8 @@ type patchCmd struct {
 // Use special address codes for errors that are addressable by the user. The
 // recipes will use this to detect when the failure should be considered an
 // infrastructure failure vs a failure that is addressable by the user.
-const noSuchProjectErr = cmdline.ErrExitCode(23)
-const rebaseFailedErr = cmdline.ErrExitCode(24)
+const noSuchProjectExitCode = 23
+const rebaseFailedExitCode = 24
 
 func (c *patchCmd) Name() string     { return "patch" }
 func (c *patchCmd) Synopsis() string { return "Patch in the existing change" }
@@ -141,7 +141,7 @@ func (c *patchCmd) run(jirix *jiri.X, args []string) error {
 		p = c.findProject(jirix, c.project, projects, host, hostUrl, changeRef)
 		if p == nil {
 			jirix.Logger.Errorf("Cannot find project for %q", c.project)
-			return noSuchProjectErr
+			return cmdline.NewErrWithExitCode(noSuchProjectExitCode, fmt.Sprintf("No such project: %q", c.project))
 		}
 		// TODO: TO-592 - remove this hardcode
 		if c.rebaseBranch == "" && p.RemoteBranch != "" {
@@ -307,7 +307,7 @@ func (c *patchCmd) run(jirix *jiri.X, args []string) error {
 	// In the case where jiri is called programatically by a recipe,
 	// we want to make it clear to the recipe if all failures were rebase errors.
 	if c.rebaseFailures != 0 && c.rebaseFailures == jirix.Failures() {
-		return rebaseFailedErr
+		return cmdline.NewErrWithExitCode(rebaseFailedExitCode, "Rebase failed")
 	} else if jirix.Failures() != 0 {
 		return fmt.Errorf("Patch failed")
 	}

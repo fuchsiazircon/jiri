@@ -35,9 +35,9 @@ import (
 )
 
 const (
-	cipdBackend            = "https://chrome-infra-packages.appspot.com"
-	exitCodeNoValidToken   = 1
-	cipdManifestInvalidErr = cmdline.ErrExitCode(25)
+	cipdBackend                 = "https://chrome-infra-packages.appspot.com"
+	exitCodeNoValidToken        = 1
+	cipdManifestInvalidExitCode = 25
 )
 
 var (
@@ -462,7 +462,7 @@ func EnsureFileVerify(jirix *jiri.X, file string) error {
 
 	if err := command.Run(); err != nil {
 		jirix.Logger.Errorf("`cipd ensure-file-verify` failed: stdout: %s\nstderr: %s", stdoutBuf.String(), stderrBuf.String())
-		return cipdManifestInvalidErr
+		return cmdline.NewErrWithExitCode(cipdManifestInvalidExitCode, "Invalid CIPD manifest")
 	}
 
 	return nil

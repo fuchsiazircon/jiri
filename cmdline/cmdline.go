@@ -6,9 +6,8 @@ package cmdline
 
 import (
 	"context"
+	"errors"
 	"flag"
-	"fmt"
-	"io"
 	"os"
 	"strconv"
 
@@ -39,7 +38,7 @@ func Main(env *Env, commander *subcommands.Commander) subcommands.ExitStatus {
 	code := commander.Execute(ctx)
 	if err := writeTiming(env, flagTime, flagTimeFile); err != nil {
 		if code == 0 {
-			code = subcommands.ExitStatus(ExitCode(err, env.Stderr))
+			code = ExitCode(err)
 		}
 	}
 	return code
@@ -71,36 +70,43 @@ func writeTiming(env *Env, timingEnabled bool, timeFile string) error {
 	return err
 }
 
-// ErrExitCode may be returned by Runner.Run to cause the program to exit with a
+func NewErrWithExitCode(exitCode int, message string) error {
+	return &errWithExitCode{ExitCode: exitCode, Message: message}
+}
+
+// errWithExitCode may be returned by Runner.Run to cause the program to exit with a
 // specific error code.
-type ErrExitCode int
+type errWithExitCode struct {
+	ExitCode int
+	Message  string
+}
 
 // Error implements the error interface method.
-func (x ErrExitCode) Error() string {
-	return fmt.Sprintf("exit code %d", x)
+func (e *errWithExitCode) Error() string {
+	return e.Message
 }
 
 // ErrUsage indicates an error in command usage; e.g. unknown flags, subcommands
 // or args.  It corresponds to exit code 2.
-const ErrUsage = ErrExitCode(2)
+var ErrUsage = &errWithExitCode{
+	ExitCode: 2,
+	Message:  "error in command line",
+}
 
 // ExitCode returns the exit code corresponding to err.
 //
 //	0:    if err == nil
-//	code: if err is ErrExitCode(code)
+//	code: if err is ErrWithExitCode
 //	1:    all other errors
 //
 // Writes the error message for "all other errors" to w, if w is non-nil.
-func ExitCode(err error, w io.Writer) subcommands.ExitStatus {
+func ExitCode(err error) subcommands.ExitStatus {
 	if err == nil {
 		return 0
 	}
-	if code, ok := err.(ErrExitCode); ok {
-		return subcommands.ExitStatus(code)
-	}
-	if w != nil {
-		// We don't print "ERROR: exit code N" above to avoid cluttering the output.
-		fmt.Fprintf(w, "ERROR: %v\n", err)
+	var exitCodeErr *errWithExitCode
+	if errors.As(err, &exitCodeErr) {
+		return subcommands.ExitStatus(exitCodeErr.ExitCode)
 	}
 	return 1
 }

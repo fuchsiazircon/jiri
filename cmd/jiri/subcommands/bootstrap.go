@@ -13,6 +13,7 @@ import (
 	"github.com/google/subcommands"
 	"go.fuchsia.dev/jiri"
 	"go.fuchsia.dev/jiri/cipd"
+	"go.fuchsia.dev/jiri/cmdline"
 )
 
 type bootstrapCmd struct {
@@ -34,7 +35,7 @@ Usage:
 func (c *bootstrapCmd) SetFlags(f *flag.FlagSet) {}
 
 func (c *bootstrapCmd) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {
-	return errToExitStatus(ctx, c.run(ctx, f.Args()))
+	return cmdline.ExitCode(c.run(ctx, f.Args()))
 }
 
 func (c *bootstrapCmd) run(ctx context.Context, args []string) error {

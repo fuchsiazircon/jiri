@@ -2,18 +2,16 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package subcommands
+package cmdline
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
 	"github.com/google/subcommands"
-	"go.fuchsia.dev/jiri/cmdline"
 )
 
-func TestErrToExitStatus(t *testing.T) {
+func TestExitCodeErrors(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -32,7 +30,7 @@ func TestErrToExitStatus(t *testing.T) {
 		},
 		{
 			name: "exit status error",
-			err:  cmdline.ErrExitCode(42),
+			err:  NewErrWithExitCode(42, "got an error"),
 			want: 42,
 		},
 	}
@@ -41,7 +39,7 @@ func TestErrToExitStatus(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			tc := tc
 			t.Parallel()
-			got := errToExitStatus(context.Background(), tc.err)
+			got := ExitCode(tc.err)
 			if got != tc.want {
 				t.Errorf("Wrong exit code %d, wanted %d", got, tc.want)
 			}

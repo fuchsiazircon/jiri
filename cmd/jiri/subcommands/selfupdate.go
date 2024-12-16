@@ -11,6 +11,7 @@ import (
 
 	"github.com/google/subcommands"
 	"go.fuchsia.dev/jiri"
+	"go.fuchsia.dev/jiri/cmdline"
 )
 
 type selfUpdateCmd struct {
@@ -30,7 +31,7 @@ Usage:
 func (c *selfUpdateCmd) SetFlags(f *flag.FlagSet) {}
 
 func (c *selfUpdateCmd) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {
-	return errToExitStatus(ctx, c.run(ctx, f.Args()))
+	return cmdline.ExitCode(c.run(ctx, f.Args()))
 }
 
 func (c *selfUpdateCmd) run(ctx context.Context, args []string) error {
