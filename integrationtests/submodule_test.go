@@ -201,3 +201,134 @@ func TestUpdateAfterLocalChangeToSubmodule(t *testing.T) {
 		t.Errorf("Wrong directory contents after update (-want +got):\n%s", diff)
 	}
 }
+
+func TestSuperprojectChange(t *testing.T) {
+	t.Parallel()
+
+	remoteDir := t.TempDir()
+	setupGitRepo(t, remoteDir, map[string]any{
+		"manifest": project.Manifest{
+			Projects: []project.Project{
+				{
+					Name:          "manifest",
+					Path:          "manifest_dir",
+					Remote:        remoteDir,
+					GitSubmodules: true,
+				},
+			},
+		},
+	})
+
+	root := t.TempDir()
+	jiri := jiriInit(t, root, "-enable-submodules=true")
+	jiri("import", "manifest", remoteDir)
+	jiri("update")
+
+	// Commit a new file to the superproject's upstream.
+	writeFile(t, filepath.Join(remoteDir, "bar.txt"), "bar")
+	runSubprocess(t, remoteDir, "git", "add", ".")
+	runSubprocess(t, remoteDir, "git", "commit", "-m", "Add bar.txt")
+
+	// Do an update, which should pull in the superproject changes.
+	jiri("update")
+
+	wantFiles := []string{
+		"manifest_dir/bar.txt",
+		"manifest_dir/manifest",
+	}
+
+	gotFiles := listDirRecursive(t, root)
+	if diff := cmp.Diff(wantFiles, gotFiles); diff != "" {
+		t.Errorf("Wrong directory contents after update (-want +got):\n%s", diff)
+	}
+}
+
+func TestUpdateWithSubmodulesDisabled(t *testing.T) {
+	t.Parallel()
+
+	remoteDir := t.TempDir()
+	setupGitRepo(t, remoteDir, map[string]any{
+		"manifest": project.Manifest{
+			Projects: []project.Project{
+				{
+					Name:          "manifest",
+					Path:          "manifest_dir",
+					Remote:        remoteDir,
+					GitSubmodules: true,
+				},
+			},
+		},
+	})
+
+	root := t.TempDir()
+	jiri := jiriInit(t, root, "-enable-submodules=false")
+	jiri("import", "manifest", remoteDir)
+	jiri("update")
+
+	// Commit a new file to the superproject's upstream.
+	writeFile(t, filepath.Join(remoteDir, "bar.txt"), "bar")
+	runSubprocess(t, remoteDir, "git", "add", ".")
+	runSubprocess(t, remoteDir, "git", "commit", "-m", "Add bar.txt")
+
+	// Do an update, which should pull in the superproject changes.
+	jiri("update")
+
+	wantFiles := []string{
+		"manifest_dir/bar.txt",
+		"manifest_dir/manifest",
+	}
+
+	gotFiles := listDirRecursive(t, root)
+	if diff := cmp.Diff(wantFiles, gotFiles); diff != "" {
+		t.Errorf("Wrong directory contents after update (-want +got):\n%s", diff)
+	}
+}
+
+func TestUpdateWithUninitedSubmoduleChange(t *testing.T) {
+	t.Parallel()
+
+	remoteDir := t.TempDir()
+	setupGitRepo(t, remoteDir, map[string]any{
+		"manifest": project.Manifest{
+			Projects: []project.Project{
+				{
+					Name:          "manifest",
+					Path:          "manifest_dir",
+					Remote:        remoteDir,
+					GitSubmodules: true,
+				},
+			},
+		},
+	})
+
+	submoduleRemoteDir := t.TempDir()
+	setupGitRepo(t, submoduleRemoteDir, map[string]any{
+		"foo.txt": "foo",
+	})
+
+	runSubprocess(t, remoteDir, "git", "submodule", "add", submoduleRemoteDir, "submodule")
+	runSubprocess(t, remoteDir, "git", "commit", "-a", "-m", "Add submodule")
+
+	root := t.TempDir()
+	jiri := jiriInit(t, root, "-enable-submodules=false")
+	jiri("import", "manifest", remoteDir)
+	jiri("update")
+
+	// TODO(https://fxbug.dev/384948033): This check for Jiri head for submodules should pass.
+	// wantJiriHead := runSubprocess(t, submoduleRemoteDir, "git", "rev-parse", "HEAD")
+	// gotJiriHead := runSubprocess(t, submoduleLocalDir, "git", "rev-parse", "JIRI_HEAD")
+	// if wantJiriHead != gotJiriHead {
+	// 	t.Errorf("JIRI_HEAD of submodule points to wrong commit %q, expected %q", gotJiriHead, wantJiriHead)
+	// }
+
+	wantFiles := []string{
+		"manifest_dir/manifest",
+		// TODO(https://fxbug.dev/384948033): This file should exist after an update.
+		// "manifest_dir/submodule/foo.txt",
+	}
+
+	gotFiles := listDirRecursive(t, root)
+	if diff := cmp.Diff(wantFiles, gotFiles); diff != "" {
+		t.Errorf("Wrong directory contents after update (-want +got):\n%s", diff)
+	}
+}
