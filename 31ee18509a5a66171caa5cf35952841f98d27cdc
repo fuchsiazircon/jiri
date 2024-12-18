@@ -18,6 +18,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fb149d31_c1be9d9b",
+        "filename": "integrationtests/.jiri_root/config",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2024-12-18T23:15:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a3818851_d7ed2cf6",
+      "revId": "31ee18509a5a66171caa5cf35952841f98d27cdc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6742bb96_9c982509",
@@ -35,6 +53,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c56181bd_bf7e62a6",
+        "filename": "integrationtests/submodule_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2024-12-18T23:15:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6742bb96_9c982509",
+      "revId": "31ee18509a5a66171caa5cf35952841f98d27cdc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "33074c29_0db3d31f",
@@ -48,6 +84,24 @@
       "writtenOn": "2024-12-18T22:58:11Z",
       "side": 1,
       "message": "Can you add a comment to elaborate?\n\n```\n// Check that it\u0027s safe to toggle from -enable-submodules\u003dtrue to -enable-submodules\u003dfalse.\n```",
+      "revId": "31ee18509a5a66171caa5cf35952841f98d27cdc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "eabbae23_71f38e63",
+        "filename": "integrationtests/submodule_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2024-12-18T23:15:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "33074c29_0db3d31f",
       "revId": "31ee18509a5a66171caa5cf35952841f98d27cdc",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
