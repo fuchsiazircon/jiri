@@ -1,0 +1,10 @@
+<config>
+  <cache></cache>
+  <cache></cache>
+  <lockfile></lockfile>
+  <prebuilt></prebuilt>
+  <analytics></analytics>
+  <offloadPackfiles>true</offloadPackfiles>
+  <analytics></analytics>
+  <enableSubmodules>false</enableSubmodules>
+</config>
