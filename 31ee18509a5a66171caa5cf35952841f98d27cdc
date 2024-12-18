@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3818851_d7ed2cf6",
+        "filename": "integrationtests/.jiri_root/config",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-18T22:58:11Z",
+      "side": 1,
+      "message": "Looks like this file got added by accident?",
+      "revId": "31ee18509a5a66171caa5cf35952841f98d27cdc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6742bb96_9c982509",
+        "filename": "integrationtests/submodule_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-18T22:58:11Z",
+      "side": 1,
+      "message": "This test doesn\u0027t really cover any submodule logic since the project doesn\u0027t have any submodules.\n\nIt might be useful in that it tests the generic `jiri update` flow – if you make a change in the remote, it should show up locally, but in that case it should live in `update_test.go` with the other non-submodule-specific tests.",
+      "revId": "31ee18509a5a66171caa5cf35952841f98d27cdc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33074c29_0db3d31f",
+        "filename": "integrationtests/submodule_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-18T22:58:11Z",
+      "side": 1,
+      "message": "Can you add a comment to elaborate?\n\n```\n// Check that it\u0027s safe to toggle from -enable-submodules\u003dtrue to -enable-submodules\u003dfalse.\n```",
+      "revId": "31ee18509a5a66171caa5cf35952841f98d27cdc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
