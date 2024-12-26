@@ -16,6 +16,24 @@
       "message": "I think this is different from the bug – this is about the `jiri.enableSubmodules` git config setting, whereas the bug is about the `submodule.recurse` git config.",
       "revId": "ccac5aa94a0041e6f2e49577cac3ee534a1e7d68",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d5c2992_568518f9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2024-12-26T21:17:58Z",
+      "side": 1,
+      "message": "There\u0027s a gitutil.recurseSubmodules function that seems to always take jirix.EnableSubmodules as an arg, and if that value is overridden by the global config, the recurse opt is also effectively overridden. I could be missing it, but I can\u0027t find any direct inheritence. Only reference to submodule.recurse is when it is set to false if EnableSubmodules is false in gitutil/git.go line 1581.",
+      "parentUuid": "52b1186f_7ea5dd5d",
+      "revId": "ccac5aa94a0041e6f2e49577cac3ee534a1e7d68",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
