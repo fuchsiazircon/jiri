@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52b1186f_7ea5dd5d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-26T20:50:43Z",
+      "side": 1,
+      "message": "I think this is different from the bug – this is about the `jiri.enableSubmodules` git config setting, whereas the bug is about the `submodule.recurse` git config.",
+      "revId": "ccac5aa94a0041e6f2e49577cac3ee534a1e7d68",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
