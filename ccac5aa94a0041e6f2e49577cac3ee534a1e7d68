@@ -34,6 +34,24 @@
       "parentUuid": "52b1186f_7ea5dd5d",
       "revId": "ccac5aa94a0041e6f2e49577cac3ee534a1e7d68",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0d2530c5_d708b80f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2024-12-27T00:14:04Z",
+      "side": 1,
+      "message": "Ah ok, that makes sense since it just gets passed through to git from the environment, so Jiri doesn\u0027t need to read the value in order for it to take effect. There may not be any existing code to handle it, we\u0027d need to inject some sort of logic to prevent Jiri from inheriting the global git configs.",
+      "parentUuid": "9d5c2992_568518f9",
+      "revId": "ccac5aa94a0041e6f2e49577cac3ee534a1e7d68",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
