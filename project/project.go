@@ -1996,9 +1996,10 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 	cwd := jirix.Cwd
 	relativePath, err := filepath.Rel(cwd, project.Path)
 	if err != nil {
-		// Just use the full path if an error occurred.
 		relativePath = project.Path
 	}
+
+	// Exit if project is ignored or updates are disabled
 	if project.LocalConfig.Ignore || project.LocalConfig.NoUpdate {
 		jirix.Logger.Warningf("Project %s(%s) won't be updated due to its local-config\n\n", project.Name, relativePath)
 		return nil
@@ -2006,12 +2007,48 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 
 	scm := gitutil.New(jirix, gitutil.RootDirOpt(project.Path))
 
-	// To determine what submodules are newly added, we add a local branch to flag all local submodules.
-	// For all newly added submodules, the test flag branch would not exist, we would later delete all the branches so jri can track user changes.
-	// For existing submodules, we simply remove our flag branch.
-	// TODO(yupingz): substitute branch name to be randomized everytime jiri runs update.
+	// Handle submodules
+	if err := handleSubmodules(jirix, project); err != nil {
+		return err
+	}
+
+	// Check for uncommitted changes
+	if err := checkUncommittedChanges(jirix, project, relativePath, scm); err != nil {
+		return err
+	}
+
+	// Handle detached head
+	if state.CurrentBranch.Name == "" || snapshot {
+		if err := handleDetachedHead(jirix, project, relativePath, rebaseAll, snapshot); err != nil {
+			return err
+		}
+		return nil // Exit early if in snapshot mode or not rebasing all
+	}
+
+	// Handle rebase all scenario with deferred branch restoration
+	if rebaseAll {
+		defer restoreBranch(jirix, scm, state, project, relativePath, rebaseSubmodules)
+	}
+
+	// Fast-forward merge if applicable
+	if !rebaseTracked && !rebaseAll && state.CurrentBranch.Tracking != nil {
+		if err := fastForwardMerge(jirix, project, relativePath, state, scm); err != nil {
+			return err
+		}
+		return nil
+	}
+
+	// Rebase branches
+	if err := rebaseBranches(jirix, project, relativePath, state, rebaseAll, rebaseUntracked, rebaseSubmodules, scm); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// handleSubmodules manages submodule branches.
+func handleSubmodules(jirix *jiri.X, project Project) error {
 	if jirix.EnableSubmodules && project.GitSubmodules {
-		// Remove branches if they exist, they may have been left behind by an earlier failed run (or ctrl + c).
 		if err := cleanSubmoduleSentinelBranches(jirix, project, SubmoduleLocalFlagBranch); err != nil {
 			return err
 		}
@@ -2019,9 +2056,13 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 			return err
 		}
 	}
+	return nil
+}
 
+// checkUncommittedChanges checks for uncommitted changes in the project.
+func checkUncommittedChanges(jirix *jiri.X, project Project, relativePath string, scm *gitutil.Git) error {
 	if diff, err := scm.FilesWithUncommittedChanges(); err != nil {
-		return fmt.Errorf("Cannot get uncommitted changes for project %q: %s", project.Name, err)
+		return fmt.Errorf("cannot get uncommitted changes for project %q: %s", project.Name, err)
 	} else if len(diff) != 0 {
 		msg := fmt.Sprintf("Project %s(%s) contains uncommitted changes:", project.Name, relativePath)
 		if jirix.Logger.LoggerLevel >= log.DebugLevel {
@@ -2030,65 +2071,67 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 			}
 		}
 		msg += fmt.Sprintf("\nCommit or discard the changes and try again.\n\n")
-		jirix.Logger.Errorf(msg)
+		jirix.Logger.Errorf("%s", msg)
 		jirix.IncrementFailures()
 		return nil
 	}
+	return nil
+}
 
-	if state.CurrentBranch.Name == "" || snapshot { // detached head
-		if err := checkoutHeadRevision(jirix, project, false); err != nil {
-			revision, err2 := GetHeadRevision(project)
-			if err2 != nil {
-				return err2
-			}
-			gitCommand := jirix.Color.Yellow("git -C %q checkout --detach %s", relativePath, revision)
-			msg := fmt.Sprintf("For project %q, not able to checkout latest, error: %s", project.Name, err)
-			msg += fmt.Sprintf("\nPlease checkout manually use: '%s'\n\n", gitCommand)
-			jirix.Logger.Errorf(msg)
-			jirix.IncrementFailures()
+// handleDetachedHead handles the detached head scenario.
+func handleDetachedHead(jirix *jiri.X, project Project, relativePath string, rebaseAll, snapshot bool) error {
+	if err := checkoutHeadRevision(jirix, project, false); err != nil {
+		revision, err2 := GetHeadRevision(project)
+		if err2 != nil {
+			return err2
 		}
-		if snapshot || !rebaseAll {
-			return nil
-		}
-		// This should run after program exit so that detached head can be restored
-		defer func() {
-			if err := checkoutHeadRevision(jirix, project, false); err != nil {
-				// This should not happen, panic
-				panic(fmt.Sprintf("for project %s(%s), not able to checkout head revision: %s", project.Name, relativePath, err))
-			}
-		}()
-	} else if rebaseAll {
-		// This should run after program exit so that original branch can be restored
-		// This also restores submodule original branch.
-		defer func() {
-			if err := scm.Checkout(state.CurrentBranch.Name,
-				gitutil.RecurseSubmodulesOpt(project.GitSubmodules && jirix.EnableSubmodules),
-				gitutil.RebaseSubmodulesOpt(rebaseSubmodules),
-			); err != nil {
-				// This should not happen, panic
-				panic(fmt.Sprintf("for project %s(%s), not able to checkout branch %q: %s", project.Name, relativePath, state.CurrentBranch.Name, err))
-			}
-		}()
+		gitCommand := jirix.Color.Yellow("git -C %q checkout --detach %s", relativePath, revision)
+		msg := fmt.Sprintf("For project %q, not able to checkout latest, error: %s", project.Name, err)
+		msg += fmt.Sprintf("\nPlease checkout manually use: '%s'\n\n", gitCommand)
+		jirix.Logger.Errorf("%s", msg)
+		jirix.IncrementFailures()
 	}
-
-	// if rebase flag is false, merge fast forward current branch
-	if !rebaseTracked && !rebaseAll && state.CurrentBranch.Tracking != nil {
-		tracking := state.CurrentBranch.Tracking
-		if tracking.Revision == state.CurrentBranch.Revision {
-			return nil
-		}
-		if project.LocalConfig.NoRebase {
-			jirix.Logger.Warningf("For project %s(%s), not merging your local branches due to its local-config\n\n", project.Name, relativePath)
-			return nil
-		}
-		if err := scm.Merge(tracking.Name, gitutil.FfOnlyOpt(true)); err != nil {
-			msg := fmt.Sprintf("For project %s(%s), not able to fast forward your local branch %q to %q\n\n", project.Name, relativePath, state.CurrentBranch.Name, tracking.Name)
-			jirix.Logger.Errorf(msg)
-			jirix.IncrementFailures()
-		}
+	if snapshot || !rebaseAll {
 		return nil
 	}
+	defer func() {
+		if err := checkoutHeadRevision(jirix, project, false); err != nil {
+			panic(fmt.Sprintf("for project %s(%s), not able to checkout head revision: %s", project.Name, relativePath, err))
+		}
+	}()
+	return nil
+}
 
+// restoreBranch restores the original branch after rebase all operation.
+func restoreBranch(jirix *jiri.X, scm *gitutil.Git, state ProjectState, project Project, relativePath string, rebaseSubmodules bool) {
+	if err := scm.Checkout(state.CurrentBranch.Name,
+		gitutil.RecurseSubmodulesOpt(project.GitSubmodules && jirix.EnableSubmodules),
+		gitutil.RebaseSubmodulesOpt(rebaseSubmodules),
+	); err != nil {
+		panic(fmt.Sprintf("for project %s(%s), not able to checkout branch %q: %s", project.Name, relativePath, state.CurrentBranch.Name, err))
+	}
+}
+
+// fastForwardMerge performs a fast-forward merge.
+func fastForwardMerge(jirix *jiri.X, project Project, relativePath string, state ProjectState, scm *gitutil.Git) error {
+	tracking := state.CurrentBranch.Tracking
+	if tracking.Revision == state.CurrentBranch.Revision {
+		return nil
+	}
+	if project.LocalConfig.NoRebase {
+		jirix.Logger.Warningf("For project %s(%s), not merging your local branches due to its local-config\n\n", project.Name, relativePath)
+		return nil
+	}
+	if err := scm.Merge(tracking.Name, gitutil.FfOnlyOpt(true)); err != nil {
+		msg := fmt.Sprintf("For project %s(%s), not able to fast forward your local branch %q to %q\n\n", project.Name, relativePath, state.CurrentBranch.Name, tracking.Name)
+		jirix.Logger.Errorf("%s", msg)
+		jirix.IncrementFailures()
+	}
+	return nil
+}
+
+// rebaseBranches performs rebasing of branches.
+func rebaseBranches(jirix *jiri.X, project Project, relativePath string, state ProjectState, rebaseAll, rebaseUntracked bool, rebaseSubmodules bool, scm *gitutil.Git) error {
 	branches := state.Branches
 	if !rebaseAll {
 		branches = []BranchState{state.CurrentBranch}
@@ -2097,7 +2140,6 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 	for _, branch := range branches {
 		branchMap[branch.Name] = branch
 	}
-	rebaseUntrackedMessage := false
 	headRevision, err := GetHeadRevision(project)
 	if err != nil {
 		return err
@@ -2107,139 +2149,136 @@ func syncProjectMaster(jirix *jiri.X, project Project, state ProjectState, rebas
 		return err
 	}
 	for _, branch := range branches {
-		tracking := branch.Tracking
-		circularDependencyMap := make(map[string]bool)
-		circularDependencyMap[branch.Name] = true
-		rebase := true
-		if tracking != nil {
-			circularDependencyMap[tracking.Name] = true
-			_, ok := branchMap[tracking.Name]
-			for ok {
-				t := branchMap[tracking.Name].Tracking
-				if t == nil {
-					break
-				}
-				if circularDependencyMap[t.Name] {
-					rebase = false
-					msg := fmt.Sprintf("For project %s(%s), branch %q has circular dependency, not rebasing it.\n\n", project.Name, relativePath, branch.Name)
-					jirix.Logger.Errorf(msg)
-					jirix.IncrementFailures()
-					break
-				}
-				circularDependencyMap[t.Name] = true
-				tracking = t
-				_, ok = branchMap[tracking.Name]
-			}
+		if err := rebaseBranch(jirix, project, relativePath, branch, branchMap, headRevision, branchesContainingHead, rebaseUntracked, rebaseSubmodules, scm); err != nil {
+			return err
 		}
-		if !rebase {
-			continue
-		}
-		if tracking != nil { // tracked branch
-			if branch.Revision == tracking.Revision {
-				continue
-			}
-			if project.LocalConfig.NoRebase {
-				jirix.Logger.Warningf("For project %s(%s), not rebasing your local branches due to its local-config\n\n", project.Name, relativePath)
+	}
+	return nil
+}
+
+// rebaseBranch performs rebasing of a single branch.
+func rebaseBranch(jirix *jiri.X, project Project, relativePath string, branch BranchState, branchMap map[string]BranchState, headRevision string, branchesContainingHead map[string]bool, rebaseUntracked bool, rebaseSubmodules bool, scm *gitutil.Git) error {
+	tracking := branch.Tracking
+	circularDependency := false
+
+	// Check for circular dependencies
+	if tracking != nil {
+		visited := make(map[string]bool)
+		visited[branch.Name] = true
+		for {
+			if visited[tracking.Name] {
+				circularDependency = true
+				msg := fmt.Sprintf("For project %s(%s), branch %q has circular dependency, not rebasing it.\n\n", project.Name, relativePath, branch.Name)
+				jirix.Logger.Errorf("%s", msg)
+				jirix.IncrementFailures()
 				break
 			}
-			// When rebasing with submodules, we need to rebase superproject first before updating submodules, set gitModules as false.
-			if err := scm.Checkout(branch.Name); err != nil {
-				msg := fmt.Sprintf("For project %s(%s), not able to rebase your local branch %q onto %q", project.Name, relativePath, branch.Name, tracking.Name)
-				msg += "\nPlease do it manually\n\n"
-				if project.GitSubmodules && jirix.EnableSubmodules {
-					msg += "\nPlease run 'git submodule update --init' after rebasing.\n\n"
-				}
-				jirix.Logger.Errorf(msg)
-				jirix.IncrementFailures()
-				continue
+			visited[tracking.Name] = true
+			if _, ok := branchMap[tracking.Name]; !ok {
+				break
 			}
-			rebaseSuccess, err := tryRebase(jirix, project, tracking.Name)
-			if err != nil {
-				return err
-			}
-			if rebaseSuccess {
-				jirix.Logger.Debugf("For project %q, rebased your local branch %q on %q", project.Name, branch.Name, tracking.Name)
-				if project.GitSubmodules && jirix.EnableSubmodules {
-					jirix.Logger.Debugf("Checking out submodules for superproject %q after rebasing", project.Name)
-					if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
-						msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
-						jirix.Logger.Errorf(msg)
-						jirix.IncrementFailures()
-						continue
-					}
-				} else {
-					continue
-				}
-
-			} else {
-				msg := fmt.Sprintf("For project %s(%s), not able to rebase your local branch %q onto %q", project.Name, relativePath, branch.Name, tracking.Name)
-				msg += "\nPlease do it manually\n\n"
-				jirix.Logger.Errorf(msg)
-				jirix.IncrementFailures()
-				continue
-			}
-		} else {
-			if branchesContainingHead[branch.Name] {
-				continue
-			}
-			if rebaseUntracked {
-				if project.LocalConfig.NoRebase {
-					jirix.Logger.Warningf("For project %s(%s), not rebasing your local branches due to its local-config\n\n", project.Name, relativePath)
-					break
-				}
-
-				if err := scm.Checkout(branch.Name,
-					gitutil.RecurseSubmodulesOpt(project.GitSubmodules && jirix.EnableSubmodules),
-					gitutil.RebaseSubmodulesOpt(rebaseSubmodules),
-				); err != nil {
-					msg := fmt.Sprintf("For project %s(%s), not able to rebase your untracked branch %q onto JIRI_HEAD.", project.Name, relativePath, branch.Name)
-					msg += "\nPlease do it manually\n\n"
-					if project.GitSubmodules && jirix.EnableSubmodules {
-						msg += "\nPlease run 'git submodule update --init' after rebasing manually.\n\n"
-					}
-					jirix.Logger.Errorf(msg)
-					jirix.IncrementFailures()
-					continue
-				}
-				rebaseSuccess, err := tryRebase(jirix, project, headRevision)
-				if err != nil {
-					return err
-				}
-				if rebaseSuccess {
-					jirix.Logger.Debugf("For project %q, rebased your untracked branch %q on %q", project.Name, branch.Name, headRevision)
-					if project.GitSubmodules && jirix.EnableSubmodules {
-						jirix.Logger.Debugf("Checking out submodules for superproject %q after rebasing untracked branch", project.Name)
-						if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
-							msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
-							jirix.Logger.Errorf(msg)
-							jirix.IncrementFailures()
-							continue
-						}
-					} else {
-						continue
-					}
-				} else {
-					msg := fmt.Sprintf("For project %s(%s), not able to rebase your untracked branch %q onto JIRI_HEAD.", project.Name, relativePath, branch.Name)
-					msg += "\nPlease do it manually\n\n"
-					jirix.Logger.Errorf(msg)
-					jirix.IncrementFailures()
-					continue
-				}
-			} else if !rebaseUntrackedMessage {
-				// Post this message only once
-				rebaseUntrackedMessage = true
-				gitCommand := jirix.Color.Yellow("git -C %q checkout %s && git -C %q rebase %s", relativePath, branch.Name, relativePath, headRevision)
-				msg := fmt.Sprintf("For Project %q, branch %q does not track any remote branch.", project.Name, branch.Name)
-				msg += fmt.Sprintf("\nTo rebase it update with -rebase-untracked flag, or to rebase it manually run")
-				if project.GitSubmodules && jirix.EnableSubmodules {
-					msg += "\nPlease run 'git submodule update --init' after rebasing manually.\n\n"
-				}
-				msg += fmt.Sprintf("\n%s\n\n", gitCommand)
-				jirix.Logger.Warningf(msg)
-				continue
+			tracking = branchMap[tracking.Name].Tracking
+			if tracking == nil {
+				break
 			}
 		}
 	}
+
+	if circularDependency {
+		return nil // Skip rebasing if circular dependency is detected
+	}
+
+	// Skip if branch is already up-to-date
+	if tracking != nil && branch.Revision == tracking.Revision {
+		return nil
+	}
+
+	// Skip rebasing if no-rebase is configured
+	if project.LocalConfig.NoRebase {
+		jirix.Logger.Warningf("For project %s(%s), not rebasing your local branches due to its local-config\n\n", project.Name, relativePath)
+		return nil
+	}
+
+	// Rebase tracked branch
+	if tracking != nil {
+		if err := scm.Checkout(branch.Name); err != nil {
+			return handleRebaseError(jirix, project, relativePath, branch.Name, tracking.Name, err, false)
+		}
+		rebaseSuccess, err := tryRebase(jirix, project, tracking.Name)
+		if err != nil {
+			return err
+		}
+		if !rebaseSuccess {
+			return handleRebaseError(jirix, project, relativePath, branch.Name, tracking.Name, nil, false)
+		}
+		jirix.Logger.Debugf("For project %q, rebased your local branch %q on %q", project.Name, branch.Name, tracking.Name)
+		if project.GitSubmodules && jirix.EnableSubmodules {
+			jirix.Logger.Debugf("Checking out submodules for superproject %q after rebasing", project.Name)
+			if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
+				msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
+				jirix.Logger.Errorf("%s", msg)
+				jirix.IncrementFailures()
+			}
+		}
+		return nil
+	}
+
+	// Rebase untracked branch
+	if branchesContainingHead[branch.Name] {
+		return nil // Skip if branch already contains HEAD
+	}
+	if rebaseUntracked {
+		if err := scm.Checkout(branch.Name,
+			gitutil.RecurseSubmodulesOpt(project.GitSubmodules && jirix.EnableSubmodules),
+			gitutil.RebaseSubmodulesOpt(rebaseSubmodules),
+		); err != nil {
+			return handleRebaseError(jirix, project, relativePath, branch.Name, headRevision, err, true)
+		}
+		rebaseSuccess, err := tryRebase(jirix, project, headRevision)
+		if err != nil {
+			return err
+		}
+		if !rebaseSuccess {
+			return handleRebaseError(jirix, project, relativePath, branch.Name, headRevision, nil, true)
+		}
+		jirix.Logger.Debugf("For project %q, rebased your untracked branch %q on %q", project.Name, branch.Name, headRevision)
+		if project.GitSubmodules && jirix.EnableSubmodules {
+			jirix.Logger.Debugf("Checking out submodules for superproject %q after rebasing untracked branch", project.Name)
+			if err := scm.SubmoduleUpdateAll(rebaseSubmodules); err != nil {
+				msg := fmt.Sprintf("For superproject %s(%s), unable to update submodules", project.Name, relativePath)
+				jirix.Logger.Errorf("%s", msg)
+				jirix.IncrementFailures()
+			}
+		}
+		return nil
+	}
+
+	// Log message for untracked branch that is not rebased
+	gitCommand := jirix.Color.Yellow("git -C %q checkout %s && git -C %q rebase %s", relativePath, branch.Name, relativePath, headRevision)
+	msg := fmt.Sprintf("For Project %q, branch %q does not track any remote branch.", project.Name, branch.Name)
+	msg += fmt.Sprintf("\nTo rebase it update with -rebase-untracked flag, or to rebase it manually run")
+	msg += fmt.Sprintf("\n%s\n\n", gitCommand)
+	jirix.Logger.Warningf(msg)
+	return nil
+}
+
+// handleRebaseError logs an error message and increments failure count.
+func handleRebaseError(jirix *jiri.X, project Project, relativePath, branchName, targetName string, err error, isUntracked bool) error {
+	var msg string
+	if isUntracked {
+		msg = fmt.Sprintf("For project %s(%s), not able to rebase your untracked branch %q onto JIRI_HEAD.", project.Name, relativePath, branchName)
+	} else {
+		msg = fmt.Sprintf("For project %s(%s), not able to rebase your local branch %q onto %q", project.Name, relativePath, branchName, targetName)
+	}
+	if err != nil {
+		msg += fmt.Sprintf(": %s", err)
+	}
+	msg += "\nPlease do it manually\n\n"
+	if project.GitSubmodules && jirix.EnableSubmodules {
+		msg += "\nPlease run 'git submodule update --init' after rebasing manually.\n\n"
+	}
+	jirix.Logger.Errorf("%s", msg)
+	jirix.IncrementFailures()
 	return nil
 }
 
