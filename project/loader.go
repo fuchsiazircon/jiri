@@ -738,9 +738,9 @@ func (ld *loader) loadImport(jirix *jiri.X, root, file, cycleKey, cacheDirPath, 
 	}
 	if lm {
 		// load from local checked out file
-		return ld.Load(jirix, root, "", filepath.Join(project.Path, file), "", cycleKey, parentImport, false)
+		return ld.Load(jirix, root, "", filepath.Join(project.Path, file), "", cycleKey, parentImport, lm)
 	}
-	return ld.Load(jirix, root, project.Path, file, ref, cycleKey, parentImport, false)
+	return ld.Load(jirix, root, project.Path, file, ref, cycleKey, parentImport, lm)
 }
 
 func (ld *loader) GenerateGitAttributesForProjects(jirix *jiri.X) {

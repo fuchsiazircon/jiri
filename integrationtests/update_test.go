@@ -307,9 +307,6 @@ func TestUpdateWithLocalManifestChangeInImportedProject(t *testing.T) {
 		"manifest/top_level_manifest",
 		"imported_manifest",
 		"transitive/foo.txt",
-		// TODO(olivernewman): `jiri update -local-manifest` should respect
-		// manifest changes in imported repositories, not just the root manifest
-		// repository, so `new_file.txt` should exist.
-		// "transitive/new_file.txt",
+		"transitive/new_file.txt",
 	})
 }
