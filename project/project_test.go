@@ -668,7 +668,7 @@ func TestLoadManifestFileRecursiveImport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := project.LoadManifestFile(fake.X, fake.X.JiriManifestFile(), localProjects, false); err != nil {
+	if _, _, _, err := project.LoadManifestFile(fake.X, fake.X.JiriManifestFile(), localProjects, nil); err != nil {
 		t.Fatal(err)
 	}
 }

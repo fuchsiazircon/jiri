@@ -60,9 +60,18 @@ func (c *runHooksCmd) run(jirix *jiri.X, args []string) (err error) {
 	var hooks project.Hooks
 	var pkgs project.Packages
 	if !c.localManifest {
-		_, hooks, pkgs, err = project.LoadUpdatedManifest(jirix, localProjects, c.localManifest)
+		_, hooks, pkgs, err = project.LoadUpdatedManifest(jirix, localProjects, nil)
 	} else {
-		_, hooks, pkgs, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, c.localManifest)
+		// Hacky. If local manifest flag is true, add manifest project names to a list of localProjectManifests.
+		localManifestProjects := []string{}
+		manifest, err := project.ManifestFromFile(jirix, jirix.JiriManifestFile())
+		if err != nil {
+			return err
+		}
+		for _, imp := range manifest.Imports {
+			localManifestProjects = append(localManifestProjects, imp.Name)
+		}
+		_, hooks, pkgs, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, localManifestProjects)
 	}
 	if err != nil {
 		return err
