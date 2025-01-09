@@ -25,22 +25,23 @@ const (
 type updateCmd struct {
 	cmdBase
 
-	gc               bool
-	localManifest    bool
-	attempts         uint
-	autoupdate       bool
-	forceAutoupdate  bool
-	rebaseUntracked  bool
-	hookTimeout      uint
-	fetchPkgsTimeout uint
-	rebaseAll        bool
-	rebaseCurrent    bool
-	rebaseSubmodules bool
-	rebaseTracked    bool
-	runHooks         bool
-	fetchPkgs        bool
-	overrideOptional bool
-	packagesToSkip   arrayFlag
+	gc                    bool
+	localManifest         bool
+	attempts              uint
+	autoupdate            bool
+	forceAutoupdate       bool
+	rebaseUntracked       bool
+	hookTimeout           uint
+	fetchPkgsTimeout      uint
+	rebaseAll             bool
+	rebaseCurrent         bool
+	rebaseSubmodules      bool
+	rebaseTracked         bool
+	runHooks              bool
+	fetchPkgs             bool
+	overrideOptional      bool
+	packagesToSkip        arrayFlag
+	localManifestProjects arrayFlag
 }
 
 func (c *updateCmd) SetFlags(f *flag.FlagSet) {
@@ -60,6 +61,7 @@ func (c *updateCmd) SetFlags(f *flag.FlagSet) {
 	f.BoolVar(&c.fetchPkgs, "fetch-packages", true, "Use cipd to fetch packages.")
 	f.BoolVar(&c.overrideOptional, "override-optional", false, "Override existing optional attributes in the snapshot file with current jiri settings")
 	f.Var(&c.packagesToSkip, "package-to-skip", "Skip fetching this package. Repeatable.")
+	f.Var(&c.localManifestProjects, "local-manifest-projects", "Import projects whose local manifests should be respected. Repeatable.")
 }
 
 func (c *updateCmd) Name() string     { return "update" }
@@ -121,17 +123,18 @@ func (c *updateCmd) run(jirix *jiri.X, args []string) error {
 		}
 
 		err := project.UpdateUniverse(jirix, project.UpdateUniverseParams{
-			GC:                   c.gc,
-			LocalManifest:        c.localManifest,
-			RebaseTracked:        c.rebaseTracked,
-			RebaseUntracked:      c.rebaseUntracked,
-			RebaseAll:            c.rebaseAll,
-			RunHooks:             c.runHooks,
-			FetchPackages:        c.fetchPkgs,
-			RebaseSubmodules:     c.rebaseSubmodules,
-			RunHookTimeout:       c.hookTimeout,
-			FetchPackagesTimeout: c.fetchPkgsTimeout,
-			PackagesToSkip:       c.packagesToSkip,
+			GC:                    c.gc,
+			LocalManifest:         c.localManifest,
+			RebaseTracked:         c.rebaseTracked,
+			RebaseUntracked:       c.rebaseUntracked,
+			RebaseAll:             c.rebaseAll,
+			RunHooks:              c.runHooks,
+			FetchPackages:         c.fetchPkgs,
+			RebaseSubmodules:      c.rebaseSubmodules,
+			RunHookTimeout:        c.hookTimeout,
+			FetchPackagesTimeout:  c.fetchPkgsTimeout,
+			PackagesToSkip:        c.packagesToSkip,
+			LocalManifestProjects: c.localManifestProjects,
 		})
 		if err != nil {
 			return err
