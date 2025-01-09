@@ -86,7 +86,7 @@ func TestRunHookLocalManifest(t *testing.T) {
 	manifest.ToFile(fake.X, filepath.Join(fake.X.Root, jiritest.ManifestProjectPath, jiritest.ManifestFileName))
 	buf := bytes.NewBufferString("")
 	fake.X.Logger = log.NewLogger(fake.X.Logger.LoggerLevel, fake.X.Color, false, 0, 100, nil, buf)
-	cmd := &runHooksCmd{attempts: 1, localManifest: true, hookTimeout: project.DefaultHookTimeout}
+	cmd := &runHooksCmd{attempts: 1, localManifest: true, hookTimeout: project.DefaultHookTimeout, localManifestProjects: string{"x"}}
 	if err := cmd.run(fake.X, nil); err == nil {
 		t.Fatal("runhooks should throw error as there is no action.sh script")
 	} else if !strings.Contains(buf.String(), "action1.sh") {
