@@ -44,5 +44,5 @@ func (c *snapshotCmd) run(jirix *jiri.X, args []string) error {
 	if len(args) != 1 {
 		return jirix.UsageErrorf("unexpected number of arguments")
 	}
-	return project.CreateSnapshot(jirix, args[0], nil, nil, true, c.cipdEnsure)
+	return project.CreateSnapshot(jirix, args[0], nil, nil, c.cipdEnsure)
 }
