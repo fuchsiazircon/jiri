@@ -12,6 +12,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -690,7 +691,7 @@ func (ops operations) Swap(i, j int) {
 // projects.
 // In the case of submodules, computeOperation will check for necessary
 // deletions of jiri projects and initialize submodules in place of projects.
-func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, states map[ProjectKey]*ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool) (operations, error) {
+func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, states map[ProjectKey]*ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool, localManifestProjects []string) (operations, error) {
 	result := operations{}
 	allProjects := map[ProjectKey]bool{}
 	for _, p := range localProjects {
@@ -713,6 +714,10 @@ func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, st
 		}
 	}
 	for key := range allProjects {
+		// maybe make this a noop operation?
+		if slices.Contains(localManifestProjects, key.name) {
+			continue
+		}
 		var local, remote *Project
 		var state *ProjectState
 		if project, ok := localProjects[key]; ok {
