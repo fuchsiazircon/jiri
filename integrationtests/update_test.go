@@ -228,7 +228,7 @@ func TestUpdateWithLocalManifestChange(t *testing.T) {
 	))
 }
 
-// Checks that -local-manifest respects changes in a manifest in an <import>ed
+// Checks that -local-manifest -local-manifest-projects <list of projects> respects changes in a manifest in an <import>ed
 // project, not just the top-level manifest project.
 func TestUpdateWithLocalManifestChangeInImportedProject(t *testing.T) {
 	t.Parallel()
@@ -302,7 +302,7 @@ func TestUpdateWithLocalManifestChangeInImportedProject(t *testing.T) {
 	localManifestPath := filepath.Join(root, "imported_manifest")
 	jiri("edit", "-project", "transitive="+newTransitiveDepRevision, localManifestPath)
 
-	jiri("update", "-local-manifest")
+	jiri("update", "-local-manifest", "-local-manifest-projects", "imported")
 	checkDirContents(t, root, []string{
 		"manifest/top_level_manifest",
 		"imported_manifest",
@@ -310,6 +310,6 @@ func TestUpdateWithLocalManifestChangeInImportedProject(t *testing.T) {
 		// TODO(olivernewman): `jiri update -local-manifest` should respect
 		// manifest changes in imported repositories, not just the root manifest
 		// repository, so `new_file.txt` should exist.
-		// "transitive/new_file.txt",
+		"transitive/new_file.txt",
 	})
 }

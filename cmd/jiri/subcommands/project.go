@@ -159,13 +159,13 @@ func (c *projectCmd) runProjectInfo(jirix *jiri.X, args []string) error {
 		return err
 	}
 	if c.useLocalManifest {
-		projects, _, _, err = project.LoadUpdatedManifest(jirix, projects, c.useLocalManifest)
+		projects, _, _, err = project.LoadUpdatedManifest(jirix, projects, c.useLocalManifest, []string{})
 		if err := project.FilterOptionalProjectsPackages(jirix, jirix.FetchingAttrs, projects, nil); err != nil {
 			return err
 		}
 	}
 	if c.useRemoteProjects {
-		projects, _, _, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), projects, false)
+		projects, _, _, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), projects, false, []string{})
 		if err != nil {
 			return err
 		}
