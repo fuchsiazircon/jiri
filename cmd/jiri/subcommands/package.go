@@ -71,7 +71,7 @@ func (c *packageCmd) run(jirix *jiri.X, args []string) error {
 	if err != nil {
 		return err
 	}
-	_, _, pkgs, err := project.LoadManifestFile(jirix, jirix.JiriManifestFile(), projects, true)
+	_, _, pkgs, err := project.LoadManifestFile(jirix, jirix.JiriManifestFile(), projects, true, []string{})
 	if err != nil {
 		return err
 	}
