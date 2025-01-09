@@ -17,14 +17,15 @@ import (
 type resolveCmd struct {
 	cmdBase
 
-	lockFilePath         string
-	localManifestFlag    bool
-	enablePackageLock    bool
-	enableProjectLock    bool
-	enablePackageVersion bool
-	allowFloatingRefs    bool
-	fullResolve          bool
-	hostnameAllowList    string
+	lockFilePath          string
+	localManifestFlag     bool
+	enablePackageLock     bool
+	enableProjectLock     bool
+	enablePackageVersion  bool
+	allowFloatingRefs     bool
+	fullResolve           bool
+	hostnameAllowList     string
+	localManifestProjects []string
 }
 
 func (c *resolveCmd) AllowFloatingRefs() bool {
@@ -37,6 +38,10 @@ func (c *resolveCmd) LockFilePath() string {
 
 func (c *resolveCmd) LocalManifest() bool {
 	return c.localManifestFlag
+}
+
+func (c *resolveCmd) LocalManifestProjects() []string {
+	return c.localManifestProjects
 }
 
 func (c *resolveCmd) EnablePackageLock() bool {
@@ -109,5 +114,5 @@ func (c *resolveCmd) run(jirix *jiri.X, args []string) error {
 	// Jiri will halt when detecting conflicts in locks. So to make it work,
 	// we need to temporarily disable the conflicts detection.
 	jirix.IgnoreLockConflicts = true
-	return project.GenerateJiriLockFile(jirix, manifestFiles, c)
+	return project.GenerateJiriLockFile(jirix, manifestFiles, c, c.localManifestProjects)
 }
