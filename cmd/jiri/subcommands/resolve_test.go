@@ -22,7 +22,7 @@ func TestResolveProjects(t *testing.T) {
 		t.Fatalf("%v", err)
 	}
 	localProjects, err := project.LocalProjects(fakeroot.X, project.FastScan)
-	projects, _, _, err := project.LoadManifestFile(fakeroot.X, fakeroot.X.JiriManifestFile(), localProjects, false)
+	projects, _, _, err := project.LoadManifestFile(fakeroot.X, fakeroot.X.JiriManifestFile(), localProjects, nil)
 	lockPath := filepath.Join(fakeroot.X.Root, "jiri.lock")
 	cmd := resolveCmd{
 		lockFilePath:      lockPath,
