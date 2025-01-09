@@ -810,7 +810,7 @@ func CreateSnapshot(jirix *jiri.X, file string, hooks Hooks, pkgs Packages, loca
 	}
 
 	if hooks == nil || pkgs == nil {
-		_, tmpHooks, tmpPkgs, err := LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, localManifest)
+		_, tmpHooks, tmpPkgs, err := LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, nil)
 		if err != nil {
 			return err
 		}
@@ -927,7 +927,7 @@ func LoadSnapshotFile(jirix *jiri.X, snapshot string) (Projects, Hooks, Packages
 		return nil, nil, nil, errVersionMismatch
 	}
 
-	return LoadManifestFile(jirix, snapshot, nil, false)
+	return LoadManifestFile(jirix, snapshot, nil, nil)
 }
 
 // CurrentProject gets the current project from the current directory by
@@ -1166,7 +1166,7 @@ func loadManifestFiles(jirix *jiri.X, manifestFiles []string, localManifest bool
 	}
 
 	for _, manifestFile := range manifestFiles {
-		remoteProjects, _, pkgs, err := LoadManifestFile(jirix, manifestFile, localProjects, localManifest)
+		remoteProjects, _, pkgs, err := LoadManifestFile(jirix, manifestFile, localProjects, nil)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -1467,17 +1467,18 @@ func GenerateJiriLockFile(jirix *jiri.X, manifestFiles []string, resolveConfig R
 }
 
 type UpdateUniverseParams struct {
-	GC                   bool
-	LocalManifest        bool
-	RebaseTracked        bool
-	RebaseUntracked      bool
-	RebaseAll            bool
-	RunHooks             bool
-	FetchPackages        bool
-	RebaseSubmodules     bool
-	RunHookTimeout       uint
-	FetchPackagesTimeout uint
-	PackagesToSkip       []string
+	GC                    bool
+	LocalManifest         bool
+	RebaseTracked         bool
+	RebaseUntracked       bool
+	RebaseAll             bool
+	RunHooks              bool
+	FetchPackages         bool
+	RebaseSubmodules      bool
+	RunHookTimeout        uint
+	FetchPackagesTimeout  uint
+	PackagesToSkip        []string
+	LocalManifestProjects []string
 }
 
 // UpdateUniverse updates all local projects and tools to match the remote
@@ -1505,7 +1506,7 @@ func UpdateUniverse(jirix *jiri.X, params UpdateUniverseParams) (e error) {
 		}
 
 		// Determine the set of remote projects and match them up with the locals.
-		remoteProjects, hooks, pkgs, err := LoadUpdatedManifest(jirix, localProjects, params.LocalManifest)
+		remoteProjects, hooks, pkgs, err := LoadUpdatedManifest(jirix, localProjects, params.LocalManifestProjects)
 		MatchLocalWithRemote(localProjects, remoteProjects)
 
 		if err != nil {
