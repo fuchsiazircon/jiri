@@ -25,22 +25,23 @@ const (
 type updateCmd struct {
 	cmdBase
 
-	gc               bool
-	localManifest    bool
-	attempts         uint
-	autoupdate       bool
-	forceAutoupdate  bool
-	rebaseUntracked  bool
-	hookTimeout      uint
-	fetchPkgsTimeout uint
-	rebaseAll        bool
-	rebaseCurrent    bool
-	rebaseSubmodules bool
-	rebaseTracked    bool
-	runHooks         bool
-	fetchPkgs        bool
-	overrideOptional bool
-	packagesToSkip   arrayFlag
+	gc                    bool
+	localManifest         bool
+	attempts              uint
+	autoupdate            bool
+	forceAutoupdate       bool
+	rebaseUntracked       bool
+	hookTimeout           uint
+	fetchPkgsTimeout      uint
+	rebaseAll             bool
+	rebaseCurrent         bool
+	rebaseSubmodules      bool
+	rebaseTracked         bool
+	runHooks              bool
+	fetchPkgs             bool
+	overrideOptional      bool
+	packagesToSkip        arrayFlag
+	localManifestProjects arrayFlag
 }
 
 func (c *updateCmd) SetFlags(f *flag.FlagSet) {
@@ -60,6 +61,7 @@ func (c *updateCmd) SetFlags(f *flag.FlagSet) {
 	f.BoolVar(&c.fetchPkgs, "fetch-packages", true, "Use cipd to fetch packages.")
 	f.BoolVar(&c.overrideOptional, "override-optional", false, "Override existing optional attributes in the snapshot file with current jiri settings")
 	f.Var(&c.packagesToSkip, "package-to-skip", "Skip fetching this package. Repeatable.")
+	f.Var(&c.localManifestProjects, "local-manifest-projects", "Import projects whose local manifests should be respected. Repeatable.")
 }
 
 func (c *updateCmd) Name() string     { return "update" }
@@ -120,18 +122,36 @@ func (c *updateCmd) run(jirix *jiri.X, args []string) error {
 			}
 		}
 
+		// Hacky workaround to reduce redundancy while maintaining compatibility
+		// with legacy manifest loading logic and minimizing developer workflow
+		// disruption. Previously, localManifest was a boolean value set by the
+		// -local-manifest flag. To extend functionality for using the local
+		// manifests of import projects, we are passing a list of projects to
+		// use the local manifest for. In the case that the -local-manifest flag
+		// is set to true by the user, we add the root jiri repository,
+		// "integration", to the list of LocalManifestImportProjects.
+		if c.localManifest && (c.localManifestProjects == nil || len(c.localManifestProjects) == 0) {
+			manifest, err := project.ManifestFromFile(jirix, jirix.JiriManifestFile())
+			if err != nil {
+				return err
+			}
+			for _, imp := range manifest.Imports {
+				c.localManifestProjects = append(c.localManifestProjects, imp.Name)
+			}
+		}
+
 		err := project.UpdateUniverse(jirix, project.UpdateUniverseParams{
-			GC:                   c.gc,
-			LocalManifest:        c.localManifest,
-			RebaseTracked:        c.rebaseTracked,
-			RebaseUntracked:      c.rebaseUntracked,
-			RebaseAll:            c.rebaseAll,
-			RunHooks:             c.runHooks,
-			FetchPackages:        c.fetchPkgs,
-			RebaseSubmodules:     c.rebaseSubmodules,
-			RunHookTimeout:       c.hookTimeout,
-			FetchPackagesTimeout: c.fetchPkgsTimeout,
-			PackagesToSkip:       c.packagesToSkip,
+			GC:                    c.gc,
+			RebaseTracked:         c.rebaseTracked,
+			RebaseUntracked:       c.rebaseUntracked,
+			RebaseAll:             c.rebaseAll,
+			RunHooks:              c.runHooks,
+			FetchPackages:         c.fetchPkgs,
+			RebaseSubmodules:      c.rebaseSubmodules,
+			RunHookTimeout:        c.hookTimeout,
+			FetchPackagesTimeout:  c.fetchPkgsTimeout,
+			PackagesToSkip:        c.packagesToSkip,
+			LocalManifestProjects: c.localManifestProjects,
 		})
 		if err != nil {
 			return err
