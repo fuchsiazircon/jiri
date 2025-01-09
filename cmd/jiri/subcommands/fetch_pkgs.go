@@ -64,9 +64,9 @@ func (c *fetchPkgsCmd) run(jirix *jiri.X, args []string) (err error) {
 	// Get pkgs.
 	var pkgs project.Packages
 	if !c.localManifest {
-		_, _, pkgs, err = project.LoadUpdatedManifest(jirix, localProjects, c.localManifest)
+		_, _, pkgs, err = project.LoadUpdatedManifest(jirix, localProjects, nil)
 	} else {
-		_, _, pkgs, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, c.localManifest)
+		_, _, pkgs, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, nil)
 	}
 	if err != nil {
 		return err
