@@ -60,9 +60,9 @@ func (c *runHooksCmd) run(jirix *jiri.X, args []string) (err error) {
 	var hooks project.Hooks
 	var pkgs project.Packages
 	if !c.localManifest {
-		_, hooks, pkgs, err = project.LoadUpdatedManifest(jirix, localProjects, c.localManifest)
+		_, hooks, pkgs, err = project.LoadUpdatedManifest(jirix, localProjects, c.localManifest, []string{})
 	} else {
-		_, hooks, pkgs, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, c.localManifest)
+		_, hooks, pkgs, err = project.LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, c.localManifest, []string{})
 	}
 	if err != nil {
 		return err
