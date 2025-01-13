@@ -5,10 +5,12 @@
 package integrationtests
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/google/go-cmp/cmp"
 	"go.fuchsia.dev/jiri/project"
 )
 
@@ -205,7 +207,6 @@ func TestDisablingSubmodules(t *testing.T) {
 					Name:           "submodule",
 					Path:           "manifest_dir/submodule",
 					Remote:         submoduleRemoteDir,
-					GitSubmodules:  true,
 					GitSubmoduleOf: "manifest",
 				},
 			},
@@ -224,6 +225,14 @@ func TestDisablingSubmodules(t *testing.T) {
 	jiri("import", "manifest", remoteDir)
 	jiri("update")
 
+	manifestLocalDir := filepath.Join(root, "manifest_dir")
+
+	gotSubmoduleStatus := runSubprocess(t, manifestLocalDir, "git", "submodule", "status")
+	wantSubmoduleStatus := fmt.Sprintf(" %s submodule (heads/main)\n", currentRevision(t, submoduleRemoteDir))
+	if diff := cmp.Diff(wantSubmoduleStatus, gotSubmoduleStatus); diff != "" {
+		t.Errorf("`git submodule status` diff (-want +got):\n%s", diff)
+	}
+
 	jiri("init", "-enable-submodules=false")
 	jiri("update")
 
@@ -231,4 +240,13 @@ func TestDisablingSubmodules(t *testing.T) {
 		"manifest_dir/manifest",
 		"manifest_dir/submodule/foo.txt",
 	})
+
+	// The submodule should be de-initialized after disabling submodules and
+	// running `jiri update`. `git submodule status` prints a hyphen at the
+	// start of the line for any uninitialized submodules.
+	gotSubmoduleStatus = runSubprocess(t, manifestLocalDir, "git", "submodule", "status")
+	wantSubmoduleStatus = fmt.Sprintf("-%s submodule\n", currentRevision(t, submoduleRemoteDir))
+	if diff := cmp.Diff(wantSubmoduleStatus, gotSubmoduleStatus); diff != "" {
+		t.Errorf("`git submodule status` diff (-want +got):\n%s", diff)
+	}
 }
