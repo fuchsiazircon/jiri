@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "08e7451c_6644d03b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-16T22:48:42Z",
+      "side": 1,
+      "message": "Comment removed by: Oliver Newman; Reason: deleting",
+      "revId": "db67fd9d575bcff10a70c1d45339d279bde16daf",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
