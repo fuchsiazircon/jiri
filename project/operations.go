@@ -152,8 +152,12 @@ func (op createOperation) checkoutProject(jirix *jiri.X, cache string) error {
 			}()
 		}
 		opts := []gitutil.CloneOpt{gitutil.NoCheckoutOpt(true)}
-		if op.project.HistoryDepth > 0 {
-			opts = append(opts, gitutil.DepthOpt(op.project.HistoryDepth))
+		historyDepth := op.project.HistoryDepth
+		if jirix.Depth > 0 && (historyDepth == 0 || jirix.Depth < historyDepth) {
+			historyDepth = jirix.Depth
+		}
+		if historyDepth > 0 {
+			opts = append(opts, gitutil.DepthOpt(historyDepth))
 		} else {
 			// Shallow clones can not be used as as local git reference
 			opts = append(opts, gitutil.ReferenceOpt(cache))

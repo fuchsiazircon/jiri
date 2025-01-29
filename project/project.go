@@ -1937,8 +1937,12 @@ func fetchAll(jirix *jiri.X, project Project) error {
 		return err
 	}
 	opts := []gitutil.FetchOpt{gitutil.PruneOpt(true)}
-	if project.HistoryDepth > 0 {
-		opts = append(opts, gitutil.DepthOpt(project.HistoryDepth), gitutil.UpdateShallowOpt(true))
+	historyDepth := project.HistoryDepth
+	if jirix.Depth > 0 && (historyDepth == 0 || jirix.Depth < historyDepth) {
+		historyDepth = jirix.Depth
+	}
+	if historyDepth > 0 {
+		opts = append(opts, gitutil.DepthOpt(historyDepth), gitutil.UpdateShallowOpt(true))
 	}
 	return fetch(jirix, project.Path, "origin", opts...)
 }
@@ -2301,6 +2305,9 @@ func setRemoteHeadRevisions(jirix *jiri.X, remoteProjects Projects, localProject
 
 func updateOrCreateCache(jirix *jiri.X, dir, remote, branch, revision string, depth int, gitSubmodules bool) error {
 	refspec := "+refs/heads/*:refs/heads/*"
+	if jirix.Depth > 0 && (depth == 0 || jirix.Depth < depth) {
+		depth = jirix.Depth
+	}
 	if depth > 0 {
 		// Shallow cache, fetch only manifest tracked remote branch
 		refspec = fmt.Sprintf("+refs/heads/%s:refs/heads/%s", branch, branch)

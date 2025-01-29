@@ -157,6 +157,7 @@ type X struct {
 	OverrideWarned      bool
 	EnableSubmodules    bool
 	ExcludeDirs         []string
+	Depth               int
 }
 
 func (jirix *X) IncrementFailures() {

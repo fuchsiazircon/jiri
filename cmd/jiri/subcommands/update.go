@@ -41,6 +41,7 @@ type updateCmd struct {
 	fetchPkgs        bool
 	overrideOptional bool
 	packagesToSkip   arrayFlag
+	depth            int
 }
 
 func (c *updateCmd) SetFlags(f *flag.FlagSet) {
@@ -60,6 +61,7 @@ func (c *updateCmd) SetFlags(f *flag.FlagSet) {
 	f.BoolVar(&c.fetchPkgs, "fetch-packages", true, "Use cipd to fetch packages.")
 	f.BoolVar(&c.overrideOptional, "override-optional", false, "Override existing optional attributes in the snapshot file with current jiri settings")
 	f.Var(&c.packagesToSkip, "package-to-skip", "Skip fetching this package. Repeatable.")
+	f.IntVar(&c.depth, "depth", 0, "Git history depth to fetch for all projects.")
 }
 
 func (c *updateCmd) Name() string     { return "update" }
@@ -91,6 +93,7 @@ func (c *updateCmd) run(jirix *jiri.X, args []string) error {
 		return jirix.UsageErrorf("Number of attempts should be >= 1")
 	}
 	jirix.Attempts = c.attempts
+	jirix.Depth = c.depth
 
 	if c.autoupdate {
 		// Try to update Jiri itself.
