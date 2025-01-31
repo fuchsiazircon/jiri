@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0c599b09_1359f30b",
+        "filename": "cmd/jiri/subcommands/branch.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 493,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "Do you mind splitting these string formatting changes into a separate CL?",
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33529aad_6d5ac3ce",
+        "filename": "cmd/jiri/subcommands/fetch_pkgs.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "We should also add the `-local-manifest-project` flag to any commands that previously took `-local-manifest`. You could extract the logic to translate `-local-manifest` to a `-local-manifest-project` value into a shared function that can be called from all the subcommands that need to do that.",
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9776af82_f09358e9",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "Perfect, this is exactly what I was thinking 👍",
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7eb2d2e_647c02ed",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "Nit: drop this since it won\u0027t always be integration, e.g. for the infra checkout.",
+      "range": {
+        "startLine": 132,
+        "startChar": 5,
+        "endLine": 132,
+        "endChar": 19
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "e0bf2350_5f6ef6cf",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "cmd/jiri/subcommands/update.go",
+              "range": {
+                "startLine": 131,
+                "startChar": 0,
+                "endLine": 133,
+                "endChar": 0
+              },
+              "replacement": "\t\t// is set to true by the user, we add the root jiri repository to the list\n\t\t// of LocalManifestImportProjects.\n"
+            }
+          ]
+        }
+      ],
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b29790f7_b062f2b4",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 305,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "This is redundant – can we actually make it an error to specify both `-local-manifest` and `-local-manifest-project` to `jiri update`?",
+      "range": {
+        "startLine": 305,
+        "startChar": 16,
+        "endLine": 305,
+        "endChar": 34
+      },
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}

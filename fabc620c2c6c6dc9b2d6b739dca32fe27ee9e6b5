@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "013a3ece_de730575",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "This should be \"unblock moving manifests into fuchsia.git and having integration.git import fuchsia.git.\" integration.git will remain the jiri project root.",
+      "range": {
+        "startLine": 9,
+        "startChar": 222,
+        "endLine": 9,
+        "endChar": 267
+      },
+      "revId": "fabc620c2c6c6dc9b2d6b739dca32fe27ee9e6b5",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8d17a4af_08a3be9f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "Bug: 385378627",
+      "revId": "fabc620c2c6c6dc9b2d6b739dca32fe27ee9e6b5",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7c5698a9_45bf7daa",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 1,
+      "message": "Nit: Let\u0027s call the flag `local-manifest-project` for consistency with `package-to-skip`.\n\nIt will normally be specified as `-local-manifest-project project1 -local-manifest-project project2`, so singular makes more sense.",
+      "range": {
+        "startLine": 64,
+        "startChar": 34,
+        "endLine": 64,
+        "endChar": 57
+      },
+      "revId": "fabc620c2c6c6dc9b2d6b739dca32fe27ee9e6b5",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fbf6a94f_90ccbb96",
+        "filename": "cmd/jiri/subcommands/project.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 0,
+      "message": "Ditto here – anywhere that we were passing a variable instead of a hardcoded `true` or `false`, we should make sure to keep doing the same with the list of projects.",
+      "range": {
+        "startLine": 162,
+        "startChar": 69,
+        "endLine": 162,
+        "endChar": 87
+      },
+      "revId": "c2df45ac76b89a29aefba4132c8cb0a6dbec438e",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c04b8ab8_78db0f2a",
+        "filename": "project/project.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 781,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-01-31T16:43:34Z",
+      "side": 0,
+      "message": "We should also have this function take `localManifestProjects`.",
+      "revId": "c2df45ac76b89a29aefba4132c8cb0a6dbec438e",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
