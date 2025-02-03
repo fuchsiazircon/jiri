@@ -114,6 +114,46 @@
       },
       "revId": "c01137723a2aa55b383853e710b56d75b6885964",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62a5aee2_4967a147",
+        "filename": "project/loader.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-03T19:14:23Z",
+      "side": 1,
+      "message": "Nit: let\u0027s call it just `localManifestProjects` throughout this file, no need for the \"import\".",
+      "range": {
+        "startLine": 270,
+        "startChar": 104,
+        "endLine": 270,
+        "endChar": 131
+      },
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2eb3460d_9964b0fe",
+        "filename": "project/loader.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 680,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-03T19:14:23Z",
+      "side": 1,
+      "message": "I don\u0027t think this variable is necessary – the old `lm` variable should just be replaced with `slices.Contains(localManifestImportProjects, project.Name)`.",
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
