@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "619f6d12_6fe3de26",
+        "filename": "cmd/jiri/subcommands/fetch_pkgs.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 0,
+      "message": "I have a slight preference for adding a `-local-manifest-projects` flag here instead of deleting local manifest support from this command entirely, but also this command isn\u0027t really used at all, so meh",
+      "revId": "b49db7e97796022aecfd1a02a31d5a1ef446691b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c98bfc8_27763d1a",
+        "filename": "cmd/jiri/subcommands/snapshot.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 0,
+      "message": "I think this one\u0027s actually important to preserve the same behavior so `jiri snapshot` in infra accurately conveys the contents of the checkout. You can probably",
+      "revId": "b49db7e97796022aecfd1a02a31d5a1ef446691b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}

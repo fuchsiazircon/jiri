@@ -1,0 +1,233 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "998a7696_2995ec1d",
+        "filename": "cmd/jiri/subcommands/cmd_util.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Nit: try to keep the error handling as close as possible to the function that returns the error. You can just `return nil, err` since `nil` is a valid empty slice.\n\nAlso generally I prefer to use `var foo []string` to initialize an empty string slice instead of using `make`. `make` is only necessary if you\u0027re trying to pre-allocate a non-empty slice of a specific size and you really care about efficiency, or for creating an empty `map`.\n\n```suggestion\n\tmanifest, err :\u003d project.ManifestFromFile(jirix, jirix.JiriManifestFile())\n\tif err !\u003d nil {\n\t\treturn nil, err\n\t}\n\tvar localManifestProjects []string\n```",
+      "range": {
+        "startLine": 40,
+        "startChar": 0,
+        "endLine": 44,
+        "endChar": 2
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d752bf8a_284fd8cb",
+        "filename": "cmd/jiri/subcommands/run_hooks.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Nit: replace with a call to `getDefaultLocalManifestProjects`",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 3
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "e6f98b9b_f0bf4ad0",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "cmd/jiri/subcommands/run_hooks.go",
+              "range": {
+                "startLine": 65,
+                "startChar": 0,
+                "endLine": 68,
+                "endChar": 0
+              },
+              "replacement": "\t\tlocalManifestProjects, err :\u003d getDefaultLocalManifestProjects(jirix)\n"
+            },
+            {
+              "path": "cmd/jiri/subcommands/run_hooks.go",
+              "range": {
+                "startLine": 71,
+                "startChar": 0,
+                "endLine": 74,
+                "endChar": 0
+              },
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3c0ecd53_55ed4731",
+        "filename": "cmd/jiri/subcommands/snapshot.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "I think this one\u0027s actually important to preserve the same behavior so `jiri snapshot` in infra accurately conveys the contents of the checkout. You can probably just pass the value of `getDefaultLocalManifestProjects()`.",
+      "range": {
+        "startLine": 47,
+        "startChar": 71,
+        "endLine": 47,
+        "endChar": 74
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8ef9bf74_c413a136",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Nit: this is redundant – if a slice is nil, then `len()` returns zero. (Confusingly the reverse isn\u0027t true, a slice can be empty but not nil.) So if you want to check if a slice is empty, just check len().\n```suggestion\n\t\tif c.localManifest \u0026\u0026 len(c.localManifestProjects) \u003d\u003d 0 {\n```",
+      "range": {
+        "startLine": 135,
+        "startChar": 25,
+        "endLine": 135,
+        "endChar": 93
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "32d32543_ff378fe1",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Since we only enter this codepath if `c.localManifestProjects` is empty, we can just overwrite it:\n\n\n\n```suggestion\n\t\t\tc.localManifestProjects \u003d defaultLocalManifestProjects\n```",
+      "range": {
+        "startLine": 140,
+        "startChar": 3,
+        "endLine": 142,
+        "endChar": 4
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cfa64a53_0db91d97",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 314,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Nit: delete",
+      "range": {
+        "startLine": 314,
+        "startChar": 15,
+        "endLine": 314,
+        "endChar": 30
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a2dee8a8_780079fe",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 387,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Maybe add a comment here saying \"Because -local-manifest-project is not specified, the manifest edit should not take effect after this jiri update.\"",
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ce11a6d_441d01bf",
+        "filename": "project/manifest.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 786,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Nit: rename to `localManifestProjects` here and elsewhere in this file",
+      "range": {
+        "startLine": 786,
+        "startChar": 74,
+        "endLine": 786,
+        "endChar": 101
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa19a559_4aa0270e",
+        "filename": "project/project.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 1168,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T21:54:38Z",
+      "side": 1,
+      "message": "Make sure to plumb through `localManifestProjects` here too.",
+      "range": {
+        "startLine": 1168,
+        "startChar": 87,
+        "endLine": 1168,
+        "endChar": 90
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
