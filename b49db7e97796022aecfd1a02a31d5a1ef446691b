@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "868751cb_5b7741c9",
+        "filename": "cmd/jiri/subcommands/project.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T22:57:20Z",
+      "side": 0,
+      "message": "We actually need to keep this flag for `jiri project`, it\u0027s used in infra: https://source.corp.google.com/h/turquoise-internal/infra/+/main:fuchsia/recipes/recipe_modules/checkout/api.py;l\u003d1143;drc\u003dc18bfb8d59cfa844b551be86d058ef7c96c02906\n\nWe should also add a `-local-manifest-project` flag since we\u0027ll need the same functionality for this command.",
+      "revId": "b49db7e97796022aecfd1a02a31d5a1ef446691b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5c98bfc8_27763d1a",
         "filename": "cmd/jiri/subcommands/snapshot.go",
         "patchSetId": 21

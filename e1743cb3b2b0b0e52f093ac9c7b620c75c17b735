@@ -1,0 +1,84 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ace615a4_886d0b93",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 22
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T22:57:20Z",
+      "side": 1,
+      "message": "Phew almost there 😥",
+      "revId": "e1743cb3b2b0b0e52f093ac9c7b620c75c17b735",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3cb40eb_30925d1f",
+        "filename": "cmd/jiri/subcommands/run_hooks.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T22:57:20Z",
+      "side": 1,
+      "message": "Let\u0027s add a `-local-manifest-project` flag to this command as well, since it\u0027s called from the checkout recipe module. Any Jiri command that we currently pass `local_manifest` to in that module will need to support `-local-manifest-project`.",
+      "revId": "e1743cb3b2b0b0e52f093ac9c7b620c75c17b735",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "99171994_f0f20bde",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 387,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T22:57:20Z",
+      "side": 1,
+      "message": "Nit: split to keep the line shorter than 80 characters.",
+      "range": {
+        "startLine": 387,
+        "startChar": 1,
+        "endLine": 387,
+        "endChar": 118
+      },
+      "revId": "e1743cb3b2b0b0e52f093ac9c7b620c75c17b735",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d39f50b3_0471d9a9",
+        "filename": "project/project.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 1327,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T22:57:20Z",
+      "side": 1,
+      "message": "Nit: No need to pass this as a separate parameter, you can get it from the `resolveConfig` (which is a kind of weird construct, but let\u0027s just keep it consistent for now)",
+      "range": {
+        "startLine": 1327,
+        "startChar": 94,
+        "endLine": 1327,
+        "endChar": 115
+      },
+      "revId": "e1743cb3b2b0b0e52f093ac9c7b620c75c17b735",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
