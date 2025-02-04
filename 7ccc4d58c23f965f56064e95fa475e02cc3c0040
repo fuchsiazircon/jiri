@@ -24,6 +24,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "afd99fda_65b15ed4",
+        "filename": "cmd/jiri/subcommands/cmd_util.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "998a7696_2995ec1d",
+      "range": {
+        "startLine": 40,
+        "startChar": 0,
+        "endLine": 44,
+        "endChar": 2
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d752bf8a_284fd8cb",
@@ -75,6 +99,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "733f38a6_d4a50835",
+        "filename": "cmd/jiri/subcommands/run_hooks.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d752bf8a_284fd8cb",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 3
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3c0ecd53_55ed4731",
@@ -88,6 +136,30 @@
       "writtenOn": "2025-02-04T21:54:38Z",
       "side": 1,
       "message": "I think this one\u0027s actually important to preserve the same behavior so `jiri snapshot` in infra accurately conveys the contents of the checkout. You can probably just pass the value of `getDefaultLocalManifestProjects()`.",
+      "range": {
+        "startLine": 47,
+        "startChar": 71,
+        "endLine": 47,
+        "endChar": 74
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "79476a22_d3747e98",
+        "filename": "cmd/jiri/subcommands/snapshot.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3c0ecd53_55ed4731",
       "range": {
         "startLine": 47,
         "startChar": 71,
@@ -121,6 +193,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e55b3ea9_66a7ca5d",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8ef9bf74_c413a136",
+      "range": {
+        "startLine": 135,
+        "startChar": 25,
+        "endLine": 135,
+        "endChar": 93
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "32d32543_ff378fe1",
@@ -134,6 +230,30 @@
       "writtenOn": "2025-02-04T21:54:38Z",
       "side": 1,
       "message": "Since we only enter this codepath if `c.localManifestProjects` is empty, we can just overwrite it:\n\n\n\n```suggestion\n\t\t\tc.localManifestProjects \u003d defaultLocalManifestProjects\n```",
+      "range": {
+        "startLine": 140,
+        "startChar": 3,
+        "endLine": 142,
+        "endChar": 4
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "75283f8e_2d8b2673",
+        "filename": "cmd/jiri/subcommands/update.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "32d32543_ff378fe1",
       "range": {
         "startLine": 140,
         "startChar": 3,
@@ -167,6 +287,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "89d91025_73c84754",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 314,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cfa64a53_0db91d97",
+      "range": {
+        "startLine": 314,
+        "startChar": 15,
+        "endLine": 314,
+        "endChar": 30
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a2dee8a8_780079fe",
@@ -180,6 +324,24 @@
       "writtenOn": "2025-02-04T21:54:38Z",
       "side": 1,
       "message": "Maybe add a comment here saying \"Because -local-manifest-project is not specified, the manifest edit should not take effect after this jiri update.\"",
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c2a0085b_7cea5e2d",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 387,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a2dee8a8_780079fe",
       "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
@@ -207,6 +369,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3fd5217e_62196980",
+        "filename": "project/manifest.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 786,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ce11a6d_441d01bf",
+      "range": {
+        "startLine": 786,
+        "startChar": 74,
+        "endLine": 786,
+        "endChar": 101
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fa19a559_4aa0270e",
@@ -220,6 +406,30 @@
       "writtenOn": "2025-02-04T21:54:38Z",
       "side": 1,
       "message": "Make sure to plumb through `localManifestProjects` here too.",
+      "range": {
+        "startLine": 1168,
+        "startChar": 87,
+        "endLine": 1168,
+        "endChar": 90
+      },
+      "revId": "7ccc4d58c23f965f56064e95fa475e02cc3c0040",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "47b7bfbd_e8447840",
+        "filename": "project/project.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 1168,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fa19a559_4aa0270e",
       "range": {
         "startLine": 1168,
         "startChar": 87,

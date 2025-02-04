@@ -33,6 +33,24 @@
       "message": "I think this one\u0027s actually important to preserve the same behavior so `jiri snapshot` in infra accurately conveys the contents of the checkout. You can probably",
       "revId": "b49db7e97796022aecfd1a02a31d5a1ef446691b",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "caf6ee51_e8aec2da",
+        "filename": "cmd/jiri/subcommands/snapshot.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T22:39:42Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "5c98bfc8_27763d1a",
+      "revId": "b49db7e97796022aecfd1a02a31d5a1ef446691b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
