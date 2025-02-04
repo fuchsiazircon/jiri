@@ -81,6 +81,24 @@
       "parentUuid": "c04b8ab8_78db0f2a",
       "revId": "c2df45ac76b89a29aefba4132c8cb0a6dbec438e",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0419982d_2c45fc59",
+        "filename": "project/project.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 781,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T20:17:08Z",
+      "side": 0,
+      "message": "The integration tests have perfect coverage – unfortunately, just because they pass doesn\u0027t mean there isn\u0027t a behavior change :(\n\nJust to be safe, we should try as hard as possible to avoid side effect behavior changes even if they aren\u0027t detected by integration tests (and where worthwhile, add integration tests to catch the behavior change).",
+      "parentUuid": "5710737a_a34b7ca9",
+      "revId": "c2df45ac76b89a29aefba4132c8cb0a6dbec438e",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }

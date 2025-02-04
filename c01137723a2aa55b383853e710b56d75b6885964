@@ -249,6 +249,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4747161e_39c0891b",
+        "filename": "project/loader.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T20:17:08Z",
+      "side": 1,
+      "message": "Not done :)",
+      "parentUuid": "a15ae4c7_4a063fb1",
+      "range": {
+        "startLine": 270,
+        "startChar": 104,
+        "endLine": 270,
+        "endChar": 131
+      },
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2eb3460d_9964b0fe",
         "filename": "project/loader.go",
         "patchSetId": 19
@@ -278,6 +302,24 @@
       "side": 1,
       "message": "That actually doesn\u0027t work, integration tests start to fail if I change it",
       "parentUuid": "2eb3460d_9964b0fe",
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3da5749f_97240c7e",
+        "filename": "project/loader.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 680,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T20:17:08Z",
+      "side": 1,
+      "message": "You\u0027ll need to update the below section too, see comment there.",
+      "parentUuid": "847b0fbe_d4e5f406",
       "revId": "c01137723a2aa55b383853e710b56d75b6885964",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }

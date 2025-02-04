@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d44a682_db43ff35",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T20:17:08Z",
+      "side": 1,
+      "message": "Nit: delete this",
+      "range": {
+        "startLine": 231,
+        "startChar": 15,
+        "endLine": 231,
+        "endChar": 30
+      },
+      "revId": "89c8ef8e1c997f83bf7729a63648e6694bc09a77",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "93240c10_8d70ac3e",
+        "filename": "project/loader.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 564,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T20:17:08Z",
+      "side": 1,
+      "message": "I think this also needs to be `lm :\u003d slices.Contains(localManifestProjects, remote.Name)`",
+      "range": {
+        "startLine": 564,
+        "startChar": 3,
+        "endLine": 564,
+        "endChar": 84
+      },
+      "revId": "89c8ef8e1c997f83bf7729a63648e6694bc09a77",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d0cb47f5_e02e848d",
+        "filename": "project/loader.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 750,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-04T20:17:08Z",
+      "side": 1,
+      "message": "This code actually doesn\u0027t need to change, aside from passing through `localManifestProjects` instead of setting `false` for `localManifest`. That\u0027s all that\u0027s needed to ensure recursive imports also respect the local manifest.\n\n```suggestion\n\t// Only recursively load import project\u0027s local manifest if it is explicitly passed to -local-manifest-project\n\tif lm {\n\t\treturn ld.Load(jirix, root, \"\", filepath.Join(project.Path, file), \"\", cycleKey, parentImport, localManifestProjects)\n\t}\n\treturn ld.Load(jirix, root, project.Path, file, ref, cycleKey, parentImport, localManifestProjects)\n```",
+      "range": {
+        "startLine": 741,
+        "startChar": 0,
+        "endLine": 750,
+        "endChar": 82
+      },
+      "revId": "89c8ef8e1c997f83bf7729a63648e6694bc09a77",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
