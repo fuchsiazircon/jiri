@@ -271,6 +271,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad1ca388_b12cf85c",
+        "filename": "project/loader.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T21:29:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4747161e_39c0891b",
+      "range": {
+        "startLine": 270,
+        "startChar": 104,
+        "endLine": 270,
+        "endChar": 131
+      },
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2eb3460d_9964b0fe",
@@ -320,6 +344,24 @@
       "side": 1,
       "message": "You\u0027ll need to update the below section too, see comment there.",
       "parentUuid": "847b0fbe_d4e5f406",
+      "revId": "c01137723a2aa55b383853e710b56d75b6885964",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "efaef3ae_f6d4b03d",
+        "filename": "project/loader.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 680,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T21:29:15Z",
+      "side": 1,
+      "message": "Modified. I think I\u0027ll leave it set to lm, because line 685 and 686 help with clarity, imo",
+      "parentUuid": "3da5749f_97240c7e",
       "revId": "c01137723a2aa55b383853e710b56d75b6885964",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
