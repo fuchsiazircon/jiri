@@ -24,6 +24,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c504a9c_3c9639f3",
+        "filename": "cmd/jiri/subcommands/project.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T19:52:57Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "fbf6a94f_90ccbb96",
+      "range": {
+        "startLine": 162,
+        "startChar": 69,
+        "endLine": 162,
+        "endChar": 87
+      },
+      "revId": "c2df45ac76b89a29aefba4132c8cb0a6dbec438e",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c04b8ab8_78db0f2a",
@@ -37,6 +61,24 @@
       "writtenOn": "2025-01-31T16:43:34Z",
       "side": 0,
       "message": "We should also have this function take `localManifestProjects`.",
+      "revId": "c2df45ac76b89a29aefba4132c8cb0a6dbec438e",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5710737a_a34b7ca9",
+        "filename": "project/project.go",
+        "patchSetId": 19
+      },
+      "lineNbr": 781,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-04T19:52:57Z",
+      "side": 0,
+      "message": "How come? It behaves as expected (integration tests pass) without it",
+      "parentUuid": "c04b8ab8_78db0f2a",
       "revId": "c2df45ac76b89a29aefba4132c8cb0a6dbec438e",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
