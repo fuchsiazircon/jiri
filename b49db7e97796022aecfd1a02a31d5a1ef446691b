@@ -35,6 +35,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2890b2df_7e9ba953",
+        "filename": "cmd/jiri/subcommands/project.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-05T18:42:01Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "868751cb_5b7741c9",
+      "revId": "b49db7e97796022aecfd1a02a31d5a1ef446691b",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c98bfc8_27763d1a",

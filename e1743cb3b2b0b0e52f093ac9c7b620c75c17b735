@@ -35,6 +35,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9616563_6b0c3e82",
+        "filename": "cmd/jiri/subcommands/run_hooks.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-05T18:42:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c3cb40eb_30925d1f",
+      "revId": "e1743cb3b2b0b0e52f093ac9c7b620c75c17b735",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "99171994_f0f20bde",
@@ -58,6 +76,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3eb06514_6b76575b",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 387,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-05T18:42:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "99171994_f0f20bde",
+      "range": {
+        "startLine": 387,
+        "startChar": 1,
+        "endLine": 387,
+        "endChar": 118
+      },
+      "revId": "e1743cb3b2b0b0e52f093ac9c7b620c75c17b735",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d39f50b3_0471d9a9",
@@ -71,6 +113,30 @@
       "writtenOn": "2025-02-04T22:57:20Z",
       "side": 1,
       "message": "Nit: No need to pass this as a separate parameter, you can get it from the `resolveConfig` (which is a kind of weird construct, but let\u0027s just keep it consistent for now)",
+      "range": {
+        "startLine": 1327,
+        "startChar": 94,
+        "endLine": 1327,
+        "endChar": 115
+      },
+      "revId": "e1743cb3b2b0b0e52f093ac9c7b620c75c17b735",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ddae5eab_67513b79",
+        "filename": "project/project.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 1327,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-02-05T18:42:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d39f50b3_0471d9a9",
       "range": {
         "startLine": 1327,
         "startChar": 94,
