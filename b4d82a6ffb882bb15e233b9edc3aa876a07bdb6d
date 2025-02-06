@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a39a580_a4179f0b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 23
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-06T22:49:05Z",
+      "side": 1,
+      "message": "Otherwise I think this is good to go :)",
+      "revId": "b4d82a6ffb882bb15e233b9edc3aa876a07bdb6d",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9590190d_b3926dfb",
+        "filename": "cmd/jiri/subcommands/run_hooks.go",
+        "patchSetId": 23
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-06T22:49:05Z",
+      "side": 1,
+      "message": "This whole thing looks a bit weird, mainly because I don\u0027t understand the original code very well – like what\u0027s the difference between `LoadUpdatedManifest()` and `LoadManifestFile()`? And how do they each behave with localManifestProjects passed in?",
+      "range": {
+        "startLine": 62,
+        "startChar": 0,
+        "endLine": 72,
+        "endChar": 3
+      },
+      "revId": "b4d82a6ffb882bb15e233b9edc3aa876a07bdb6d",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
