@@ -39,6 +39,23 @@
       },
       "revId": "b4d82a6ffb882bb15e233b9edc3aa876a07bdb6d",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c2c823c7_b64c90b6",
+        "filename": "project/loader.go",
+        "patchSetId": 23
+      },
+      "lineNbr": 564,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-13T23:27:53Z",
+      "side": 1,
+      "message": "Nit: delete dead code",
+      "revId": "b4d82a6ffb882bb15e233b9edc3aa876a07bdb6d",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }

@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e3b429b2_3de53089",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 386,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-13T23:27:53Z",
+      "side": 1,
+      "message": "I think we need a `jiri update -local-manifest-project\u003d...` here, otherwise we\u0027re not using `-local-manifest-project` at all in this function.",
+      "revId": "e8a01c15ea615c7548f1ac249ebbfc2579332331",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "203793a0_724d3150",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 445,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-02-13T23:27:53Z",
+      "side": 1,
+      "message": "Nit: \"top-level repository\u0027s remote\" would be more clear here",
+      "range": {
+        "startLine": 445,
+        "startChar": 31,
+        "endLine": 445,
+        "endChar": 52
+      },
+      "revId": "e8a01c15ea615c7548f1ac249ebbfc2579332331",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
