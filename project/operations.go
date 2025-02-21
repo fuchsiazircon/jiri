@@ -691,7 +691,18 @@ func (ops operations) Swap(i, j int) {
 // projects.
 // In the case of submodules, computeOperation will check for necessary
 // deletions of jiri projects and initialize submodules in place of projects.
-func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, states map[ProjectKey]*ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool, localManifestProjects []string) (operations, error) {
+func computeOperations(
+	jirix *jiri.X,
+	localProjects,
+	remoteProjects Projects,
+	states map[ProjectKey]*ProjectState,
+	rebaseTracked,
+	rebaseUntracked,
+	rebaseAll,
+	rebaseSubmodules,
+	snapshot bool,
+	localManifestProjects []string,
+) (operations, error) {
 	result := operations{}
 	allProjects := map[ProjectKey]bool{}
 	for _, p := range localProjects {
@@ -713,8 +724,37 @@ func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, st
 			}
 		}
 	}
+
+	// TODO: I think we'll also need to keep track of relationships between
+	// <import>s, not just <project>s
+	importGraph := make(map[ProjectKey]string)
 	for key := range allProjects {
+		if project, ok := remoteProjects[key]; ok {
+			importGraph[key] = project.ImportedBy
+		}
+	}
+
+	for key := range allProjects {
+		// TODO: we assume that the <project> and <import> names correspond, we
+		// should enforce this (probably in `load()`)
+
 		// maybe make this a noop operation?
+		// TODO: also update repositories transitively imported by a local
+		// manifest project.
+		// -local-manifest-project=integration
+		//     - this should update fuchsia.git to whatever is pinned in integration
+		// -local-manifest-project=fuchsia
+		//     - this should leave fuchsia.git as-is and not update integration
+		// -local-manifest-project=integration,fuchsia
+		//     - this should leave fuchsia.git as-is and not update integration
+
+		// Three cases:
+		// 1. the project is in `localManifestProjects`
+		//    -> skip
+		// 2. Above all `localManifestProjects`
+		//    -> skip
+		// 3. Below some `localManifestProjects`
+		//    -> update
 		if slices.Contains(localManifestProjects, key.name) {
 			continue
 		}

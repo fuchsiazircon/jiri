@@ -113,6 +113,9 @@ type Project struct {
 
 	// ManifestPath stores the absolute path of the manifest.
 	ManifestPath string `xml:"-"`
+
+	// ImportedBy is the name of the <import> that pulls in this project.
+	ImportedBy string
 }
 
 // ProjectsByPath implements the Sort interface. It sorts Projects by
@@ -1503,6 +1506,7 @@ func UpdateUniverse(jirix *jiri.X, params UpdateUniverseParams) (e error) {
 		}
 
 		// Determine the set of remote projects and match them up with the locals.
+		// TODO: use updated manifest if local-manifest-project is not set
 		remoteProjects, hooks, pkgs, err := LoadManifestFile(jirix, jirix.JiriManifestFile(), localProjects, params.LocalManifestProjects)
 		MatchLocalWithRemote(localProjects, remoteProjects)
 
