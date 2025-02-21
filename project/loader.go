@@ -312,8 +312,9 @@ func (ld *loader) cloneManifestRepo(jirix *jiri.X, remote *Import, cacheDirPath 
 		jirix.Logger.Warningf("import %q not found locally, getting from server. Please check your manifest file (default: .jiri_manifest).\nMake sure that the 'name' attributes on the 'import' and 'project' tags match and that there is a corresponding 'project' tag for every 'import' tag.\n\n", remote.Name)
 	}
 	jirix.Logger.Debugf("clone manifest project %q", remote.Name)
-	// The remote manifest project doesn't exist locally.  Clone it into a
-	// temp directory, and add it to ld.localProjects.
+	// The remote manifest project doesn't exist locally. Clone it into a
+	// temp directory that will be deleted after the Jiri operation, and add it
+	// to ld.localProjects.
 	if ld.TmpDir == "" {
 		var err error
 		if ld.TmpDir, err = os.MkdirTemp("", "jiri-load"); err != nil {
@@ -646,6 +647,8 @@ func (ld *loader) load(jirix *jiri.X, root, repoPath, file, ref, parentImport st
 		// Record manifest location.
 		project.ManifestPath = f
 
+		project.ImportedBy = parentImport
+
 		// Associate project with importTreeNode for git attributes propagation.
 		ld.importTree.projectKeyMap[key] = self
 
@@ -715,6 +718,10 @@ func (ld *loader) loadImport(jirix *jiri.X, root, file, cycleKey, cacheDirPath, 
 							return err
 						}
 					}
+					// Fetch state from the remote so we can read the updated
+					// manifest later using `git show`, but don't change the
+					// current checkout state of the imported repo. That will be
+					// handled later when updating projects.
 					if err := fetchAll(jirix, project); err != nil {
 						return fmt.Errorf("Fetch failed for project(%s), %s", project.Path, err)
 					}
