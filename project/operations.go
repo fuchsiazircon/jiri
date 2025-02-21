@@ -12,7 +12,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -691,7 +690,18 @@ func (ops operations) Swap(i, j int) {
 // projects.
 // In the case of submodules, computeOperation will check for necessary
 // deletions of jiri projects and initialize submodules in place of projects.
-func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, states map[ProjectKey]*ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool, localManifestProjects []string) (operations, error) {
+func computeOperations(
+	jirix *jiri.X,
+	localProjects,
+	remoteProjects Projects,
+	states map[ProjectKey]*ProjectState,
+	rebaseTracked,
+	rebaseUntracked,
+	rebaseAll,
+	rebaseSubmodules,
+	snapshot bool,
+	localManifestProjects []string,
+) (operations, error) {
 	result := operations{}
 	allProjects := map[ProjectKey]bool{}
 	for _, p := range localProjects {
@@ -713,9 +723,64 @@ func computeOperations(jirix *jiri.X, localProjects, remoteProjects Projects, st
 			}
 		}
 	}
+
+	// Build import graph.
+	// Sample import graph when A imports B, B imports C,:
+	// ProjectKey{Name: "C"}: []ProjectKey{ProjectKey{Name: "B"}}, // C is imported by B
+	// ProjectKey{Name: "B"}: []ProjectKey{ProjectKey{Name: "A"}, ProjectKey{Name: "D"}}, // B is imported by A and D
+	importGraph := make(map[ProjectKey]ProjectKey)
+	for importerKey := range allProjects {
+		var importerProject *Project
+		if project, ok := remoteProjects[importerKey]; ok {
+			importerProject = &project
+		} else if project, ok := localProjects[importerKey]; ok {
+			importerProject = &project
+		}
+		if importerProject != nil && importerProject.ImportedBy != "" {
+			for importedKey := range allProjects {
+				var importedProject *Project
+				if project, ok := remoteProjects[importedKey]; ok {
+					importedProject = &project
+				} else if project, ok := localProjects[importedKey]; ok {
+					importedProject = &project
+				}
+
+				if importedProject != nil && importedProject.Name == importerProject.ImportedBy {
+					importGraph[importerKey] = importedKey
+					break
+				}
+			}
+		}
+	}
+
+	// Create list of projects to skip computing an operation for that either:
+	// 1. Are in the list of localManifestProjects.
+	// 2. Import projects in localManifestProjects, either directly or transitively.
+	skipProjects := make(map[ProjectKey]bool)
+	for _, projectName := range localManifestProjects {
+		for key := range allProjects {
+			if key.name == projectName {
+				skipProjects[key] = true
+				var markRecursive func(key ProjectKey)
+				markRecursive = func(key ProjectKey) {
+					for importedByKey := range importGraph {
+						for _, importedKey := range importGraph[importedByKey] {
+							if importedKey == key {
+								if !skipProjects[importedByKey] {
+									skipProjects[importedByKey] = true
+									markRecursive(importedByKey)
+								}
+							}
+						}
+					}
+				}
+				markRecursive(key)
+			}
+		}
+	}
+
 	for key := range allProjects {
-		// maybe make this a noop operation?
-		if slices.Contains(localManifestProjects, key.name) {
+		if skipProjects[key] {
 			continue
 		}
 		var local, remote *Project
