@@ -41,6 +41,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "562ebc7c_9cd8a760",
+        "filename": "cmd/jiri/subcommands/run_hooks.go",
+        "patchSetId": 23
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-03-25T17:41:14Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "9590190d_b3926dfb",
+      "range": {
+        "startLine": 62,
+        "startChar": 0,
+        "endLine": 72,
+        "endChar": 3
+      },
+      "revId": "b4d82a6ffb882bb15e233b9edc3aa876a07bdb6d",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c2c823c7_b64c90b6",
@@ -54,6 +78,24 @@
       "writtenOn": "2025-02-13T23:27:53Z",
       "side": 1,
       "message": "Nit: delete dead code",
+      "revId": "b4d82a6ffb882bb15e233b9edc3aa876a07bdb6d",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5b082537_da055991",
+        "filename": "project/loader.go",
+        "patchSetId": 23
+      },
+      "lineNbr": 564,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-03-25T17:41:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c2c823c7_b64c90b6",
       "revId": "b4d82a6ffb882bb15e233b9edc3aa876a07bdb6d",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }

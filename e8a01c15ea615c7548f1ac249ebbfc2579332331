@@ -18,6 +18,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8cc2d55d_7c0b477c",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 386,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-03-25T17:41:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e3b429b2_3de53089",
+      "revId": "e8a01c15ea615c7548f1ac249ebbfc2579332331",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "203793a0_724d3150",
@@ -31,6 +49,30 @@
       "writtenOn": "2025-02-13T23:27:53Z",
       "side": 1,
       "message": "Nit: \"top-level repository\u0027s remote\" would be more clear here",
+      "range": {
+        "startLine": 445,
+        "startChar": 31,
+        "endLine": 445,
+        "endChar": 52
+      },
+      "revId": "e8a01c15ea615c7548f1ac249ebbfc2579332331",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "200af73a_55800be1",
+        "filename": "integrationtests/update_test.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 445,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-03-25T17:41:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "203793a0_724d3150",
       "range": {
         "startLine": 445,
         "startChar": 31,
