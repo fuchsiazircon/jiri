@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e3bf23a2_55d18dc4",
+        "filename": "project/loader.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 741,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-03-26T20:17:26Z",
+      "side": 1,
+      "message": "This is the critical part, using the name of _this_ import for recursive imports instead of always passing through the top-level import name.",
+      "range": {
+        "startLine": 741,
+        "startChar": 97,
+        "endLine": 741,
+        "endChar": 105
+      },
+      "revId": "db66223fb0462b3156ebcd06b5ea5fca7d183360",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
