@@ -311,29 +311,31 @@ func TestUpdateWithLocalManifestChangeInImportedProject(t *testing.T) {
 	})
 }
 
-// Checks that -local-manifest-project <list of projects> doesn't update a project that isn't in the <list of projects> passed to -local-manifest-project.
+// Checks that -local-manifest-project <list of projects> doesn't update a
+// project that isn't in the <list of projects> passed to
+// -local-manifest-project.
 func TestUpdateWithProjectNotListedInLocalManifestProjects(t *testing.T) {
 	t.Parallel()
 
-	transitiveDepRemoteDir := t.TempDir()
-	setupGitRepo(t, transitiveDepRemoteDir, map[string]any{
+	cRemoteDir := t.TempDir()
+	setupGitRepo(t, cRemoteDir, map[string]any{
 		"foo.txt": "foo\n",
 	})
 
-	importedRemoteDir := t.TempDir()
-	setupGitRepo(t, importedRemoteDir, map[string]any{
-		"imported_manifest": project.Manifest{
+	bRemoteDir := t.TempDir()
+	setupGitRepo(t, bRemoteDir, map[string]any{
+		"b_manifest": project.Manifest{
 			Projects: []project.Project{
 				{
-					Name:   "imported",
-					Path:   ".",
-					Remote: importedRemoteDir,
+					Name:   "b",
+					Path:   "b",
+					Remote: bRemoteDir,
 				},
 				{
-					Name:     "transitive",
-					Path:     "transitive",
-					Remote:   transitiveDepRemoteDir,
-					Revision: currentRevision(t, transitiveDepRemoteDir),
+					Name:     "c",
+					Path:     "c",
+					Remote:   cRemoteDir,
+					Revision: currentRevision(t, cRemoteDir),
 				},
 			},
 		},
@@ -341,23 +343,23 @@ func TestUpdateWithProjectNotListedInLocalManifestProjects(t *testing.T) {
 
 	// Set up a remote repo that imports the above repository at the root of the
 	// checkout.
-	remoteDir := t.TempDir()
-	setupGitRepo(t, remoteDir, map[string]any{
-		"top_level_manifest": project.Manifest{
+	aRemoteDir := t.TempDir()
+	setupGitRepo(t, aRemoteDir, map[string]any{
+		"a_manifest": project.Manifest{
 			Imports: []project.Import{
 				{
-					Name:     "imported",
-					Manifest: "imported_manifest",
-					Remote:   importedRemoteDir,
-					Revision: currentRevision(t, importedRemoteDir),
+					Name:     "b",
+					Manifest: "b_manifest",
+					Remote:   bRemoteDir,
+					Revision: currentRevision(t, bRemoteDir),
 					Root:     "",
 				},
 			},
 			Projects: []project.Project{
 				{
-					Name:   "manifest",
-					Remote: remoteDir,
-					Path:   "manifest",
+					Name:   "a",
+					Remote: aRemoteDir,
+					Path:   "a",
 				},
 			},
 		},
@@ -365,34 +367,34 @@ func TestUpdateWithProjectNotListedInLocalManifestProjects(t *testing.T) {
 
 	root := t.TempDir()
 	jiri := jiriInit(t, root)
-	jiri("import", "top_level_manifest", remoteDir)
+	jiri("import", "-name", "a", "a_manifest", aRemoteDir)
 	jiri("update")
 
 	checkDirContents(t, root, []string{
-		"manifest/top_level_manifest",
-		"imported_manifest",
-		"transitive/foo.txt",
+		"a/a_manifest",
+		"b/b_manifest",
+		"c/foo.txt",
 	})
 
 	// Create a new commit in the transitive dependency.
-	writeFile(t, filepath.Join(transitiveDepRemoteDir, "new_file.txt"), "contents")
-	runSubprocess(t, transitiveDepRemoteDir, "git", "add", "new_file.txt")
-	runSubprocess(t, transitiveDepRemoteDir, "git", "commit", "-m", "Add new_file.txt")
-	newTransitiveDepRevision := currentRevision(t, transitiveDepRemoteDir)
+	writeFile(t, filepath.Join(cRemoteDir, "new_file.txt"), "contents")
+	runSubprocess(t, cRemoteDir, "git", "add", "new_file.txt")
+	runSubprocess(t, cRemoteDir, "git", "commit", "-m", "Add new_file.txt")
+	cNewRevision := currentRevision(t, cRemoteDir)
 
 	// Edit the local manifest to point to the new revision.
-	localManifestPath := filepath.Join(root, "imported_manifest")
-	jiri("edit", "-project", "transitive="+newTransitiveDepRevision, localManifestPath)
+	bManifestLocalPath := filepath.Join(root, "b", "b_manifest")
+	jiri("edit", "-project", "c="+cNewRevision, bManifestLocalPath)
 
-	jiri("update", "-local-manifest-project", "imported")
+	jiri("update", "-local-manifest-project", "b")
 
 	// Because -local-manifest-project is not specified, the manifest edit should not
 	// take effect after this jiri update.
 	jiri("update")
 	checkDirContents(t, root, []string{
-		"manifest/top_level_manifest",
-		"imported_manifest",
-		"transitive/foo.txt",
+		"a/a_manifest",
+		"b/b_manifest",
+		"c/foo.txt",
 	})
 }
 
@@ -402,38 +404,37 @@ func TestUpdateWithProjectNotListedInLocalManifestProjects(t *testing.T) {
 func TestUpdateOnlyImport(t *testing.T) {
 	t.Parallel()
 
-	importedRemoteDir := t.TempDir()
-	setupGitRepo(t, importedRemoteDir, map[string]any{
-		"imported_manifest": project.Manifest{
+	bRemoteDir := t.TempDir()
+	setupGitRepo(t, bRemoteDir, map[string]any{
+		"b_manifest": project.Manifest{
 			Projects: []project.Project{
 				{
-					Name:   "imported",
-					Path:   ".",
-					Remote: importedRemoteDir,
+					Name:   "b",
+					Path:   "b",
+					Remote: bRemoteDir,
 				},
 			},
 		},
 	})
 
-	// Set up a remote repo that imports the above repository at the root of the
-	// checkout.
-	remoteDir := t.TempDir()
-	setupGitRepo(t, remoteDir, map[string]any{
-		"top_level_manifest": project.Manifest{
+	// Set up a remote repo that imports the above repository.
+	aRemoteDir := t.TempDir()
+	setupGitRepo(t, aRemoteDir, map[string]any{
+		"a_manifest": project.Manifest{
 			Imports: []project.Import{
 				{
-					Name:     "imported",
-					Manifest: "imported_manifest",
-					Remote:   importedRemoteDir,
-					Revision: currentRevision(t, importedRemoteDir),
+					Name:     "b",
+					Manifest: "b_manifest",
+					Remote:   bRemoteDir,
+					Revision: currentRevision(t, bRemoteDir),
 					Root:     "",
 				},
 			},
 			Projects: []project.Project{
 				{
-					Name:   "manifest",
-					Remote: remoteDir,
-					Path:   "manifest",
+					Name:   "a",
+					Remote: aRemoteDir,
+					Path:   "a",
 				},
 			},
 		},
@@ -441,21 +442,24 @@ func TestUpdateOnlyImport(t *testing.T) {
 
 	root := t.TempDir()
 	jiri := jiriInit(t, root)
-	jiri("import", "top_level_manifest", remoteDir)
+	jiri("import", "-name", "a", "a_manifest", aRemoteDir)
 	jiri("update")
-	projectOldRevision := currentRevision(t, remoteDir)
 
-	// Create a new commit in top-level repository's remote.
-	writeFile(t, filepath.Join(remoteDir, "new_file.txt"), "contents")
-	runSubprocess(t, remoteDir, "git", "add", "new_file.txt")
-	runSubprocess(t, remoteDir, "git", "commit", "-m", "Add new_file.txt")
+	aLocalDir := filepath.Join(root, "a")
+	oldRev := currentRevision(t, aLocalDir)
 
-	// Run jiri update -local-manifest-project=imported
-	jiri("update", "-local-manifest-project", "imported")
-	rootRevision := currentRevision(t, filepath.Join(root, "manifest"))
+	// Create a new commit in manifest repository's remote.
+	writeFile(t, filepath.Join(aRemoteDir, "new_file.txt"), "contents")
+	runSubprocess(t, aRemoteDir, "git", "add", "new_file.txt")
+	runSubprocess(t, aRemoteDir, "git", "commit", "-m", "Add new_file.txt")
 
-	// Validate checkout root repo is still at the original commit, not the new one.
-	if projectOldRevision != rootRevision {
-		t.Errorf("Root project revision incorrect want:%s, got:%s", projectOldRevision, rootRevision)
+	jiri("update", "-local-manifest-project", "b")
+	log := runSubprocess(t, aLocalDir, "git", "log", "--pretty=oneline")
+	newRev := currentRevision(t, aLocalDir)
+
+	// Validate that the local "a" repo is still at the original commit, not the
+	// new one.
+	if newRev != oldRev {
+		t.Errorf("Root project revision incorrect; want %q, got %q. Git log:\n%s", oldRev, newRev, log)
 	}
 }
