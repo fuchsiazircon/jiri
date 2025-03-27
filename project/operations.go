@@ -9,9 +9,11 @@ import (
 	"hash/fnv"
 	"io"
 	"io/ioutil"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -703,12 +705,12 @@ func computeOperations(
 	localManifestProjects []string,
 ) (operations, error) {
 	result := operations{}
-	allProjects := map[ProjectKey]bool{}
+	allProjects := map[ProjectKey]Project{}
 	for _, p := range localProjects {
-		allProjects[p.Key()] = true
+		allProjects[p.Key()] = p
 	}
 	for _, p := range remoteProjects {
-		allProjects[p.Key()] = true
+		allProjects[p.Key()] = p
 	}
 	// When we are switching submodules to projects, we deinit all of the current existing local submodules.
 	if !jirix.EnableSubmodules && containLocalSubmodules(localProjects) {
@@ -724,71 +726,9 @@ func computeOperations(
 		}
 	}
 
-	// Validate local manifest projects.
-	projectIDs := make(map[string]bool)
-	for projectKey := range allProjects {
-		projectIDs[projectKey.name] = true
-	}
-
-	for _, imp := range localManifestProjects {
-		if _, ok := projectIDs[imp]; !ok {
-			return nil, fmt.Errorf("Local manifest project %q doesn't exist.", imp)
-		}
-	}
-
-	// Build import graph.
-	// Sample import graph when A imports B, B imports C, C imports D:
-	// ProjectKey{Name: "C"}: []ProjectKey{ProjectKey{Name: "B"}}, // C is imported by B
-	// ProjectKey{Name: "B"}: []ProjectKey{ProjectKey{Name: "A"}}, // B is imported by A
-	// ProjectKey{Name: "D"}: []ProjectKey{ProjectKey{Name: "C"}}, // D is imported by C
-	importGraph := make(map[ProjectKey]ProjectKey)
-	for importerKey := range allProjects {
-		var importerProject *Project
-		if project, ok := remoteProjects[importerKey]; ok {
-			importerProject = &project
-		} else if project, ok := localProjects[importerKey]; ok {
-			importerProject = &project
-		}
-		if importerProject != nil && importerProject.ImportedBy != "" {
-			for importedKey := range allProjects {
-				var importedProject *Project
-				if project, ok := remoteProjects[importedKey]; ok {
-					importedProject = &project
-				} else if project, ok := localProjects[importedKey]; ok {
-					importedProject = &project
-				}
-
-				if importedProject != nil && strings.Contains(importerProject.ImportedBy, importedProject.Remote) {
-					importGraph[importerKey] = importedKey
-					break
-				}
-			}
-		}
-	}
-
-	// Create list of projects to skip computing an operation for that either:
-	// 1. Are in the list of localManifestProjects.
-	// 2. Import projects in localManifestProjects, either directly or transitively.
-	skipProjects := make(map[ProjectKey]bool)
-	for _, projectName := range localManifestProjects {
-		for key := range allProjects {
-			if key.name == projectName {
-				skipProjects[key] = true
-				var markRecursive func(key ProjectKey)
-				markRecursive = func(key ProjectKey) {
-					for importerKey, importedKey := range importGraph {
-						if importerKey == key {
-							if !skipProjects[importedKey] {
-								skipProjects[importedKey] = true
-								markRecursive(importedKey)
-							}
-						}
-					}
-				}
-				markRecursive(key)
-				break
-			}
-		}
+	skipProjects, err := getProjectsToSkip(slices.Collect(maps.Values(allProjects)), localManifestProjects)
+	if err != nil {
+		return nil, err
 	}
 
 	for key := range allProjects {
@@ -817,26 +757,45 @@ func computeOperations(
 	return result, nil
 }
 
-func getProjectNameGivenRemote(remoteImportedBy string, projects map[ProjectKey]Project) string {
-	for projectKey, project := range projects {
-		if project.Remote == remoteImportedBy {
-			return projectKey.name
+// Based on localManifestProjects, determine which projects to skip updating.
+// A project will be skipped unless it is in localManifestProjects, or is a
+// dependency of one of the localManifestProjects.
+func getProjectsToSkip(allProjects []Project, localManifestProjects []string) (map[ProjectKey]bool, error) {
+	skipProjects := make(map[ProjectKey]bool)
+	if len(localManifestProjects) == 0 {
+		return skipProjects, nil
+	}
+
+	projectsByName := make(map[string]Project)
+	for _, proj := range allProjects {
+		projectsByName[proj.Name] = proj
+	}
+
+	// Validate local manifest projects.
+	for _, imp := range localManifestProjects {
+		if _, ok := projectsByName[imp]; !ok {
+			return nil, fmt.Errorf("Local manifest project %q doesn't exist.", imp)
 		}
 	}
-	return ""
-}
 
-func extractRemotePath(importedBy string) string {
-	start := strings.Index(importedBy, "remote=\"")
-	if start == -1 {
-		return ""
+	// For each project, skip it if it's not a local manifest project or a
+	// dependency of a local manifest project.
+	for _, proj := range allProjects {
+		skip := true
+		// Traverse up the import graph to see if `proj` is a dependency of a
+		// local manifest project.
+		for curr := proj.Name; curr != ""; curr = projectsByName[curr].ImportedBy {
+			if slices.Contains(localManifestProjects, curr) {
+				skip = false
+				break
+			}
+		}
+		if skip {
+			skipProjects[proj.Key()] = true
+		}
 	}
-	start += len("remote=\"")
-	end := strings.Index(importedBy[start:], "\"")
-	if end == -1 {
-		return ""
-	}
-	return importedBy[start : start+end]
+
+	return skipProjects, nil
 }
 
 func computeOp(jirix *jiri.X, local, remote *Project, state *ProjectState, rebaseTracked, rebaseUntracked, rebaseAll, rebaseSubmodules, snapshot bool) operation {
