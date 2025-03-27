@@ -554,6 +554,9 @@ func (ld *loader) load(jirix *jiri.X, root, repoPath, file, ref string, parentIm
 		}
 		nextRoot := filepath.Join(root, imp.Root)
 		imp.Name = filepath.Join(nextRoot, imp.Name)
+		if parentImport != nil {
+			imp.Parent = parentImport.Name
+		}
 		key := imp.ProjectKey()
 		p, ok := ld.localProjects[key]
 		cacheDirPath, err := cacheDirPathFromRemote(jirix, imp.Remote)
@@ -698,7 +701,7 @@ func (ld *loader) loadImport(jirix *jiri.X, root string, imp Import, cacheDirPat
 			if tref, err := GetHeadRevision(project); err != nil {
 				return err
 			} else if tref != ref {
-				return fmt.Errorf("Conflicting ref for import %s - %q and %q. There are conflicting imports in file:\n%s:\n'%s' and '%s'",
+				return fmt.Errorf("Conflicting ref for import %s - %q and %q. There are conflicting imports in file:\n%s:\n%q and %q",
 					jirix.Color.Red(project.Remote), ref, tref, jirix.Color.Yellow(ld.parentFile),
 					jirix.Color.Yellow(v.parentImport), jirix.Color.Yellow(imp.Parent))
 			}
