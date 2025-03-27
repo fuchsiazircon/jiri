@@ -260,6 +260,7 @@ type Import struct {
 	// Root path, prepended to all project paths specified in the manifest file.
 	Root    string   `xml:"root,attr,omitempty"`
 	XMLName struct{} `xml:"import"`
+
 	// Parent is the name of the parent import, if any.
 	Parent string `xml:"-"`
 }
