@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f028de9_241d4c19",
+        "filename": "cmd/jiri/subcommands/project.go",
+        "patchSetId": 34
+      },
+      "lineNbr": 164,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-01T18:24:47Z",
+      "side": 1,
+      "message": "Nit: keep lines below 80 chars",
+      "range": {
+        "startLine": 164,
+        "startChar": 3,
+        "endLine": 164,
+        "endChar": 132
+      },
+      "revId": "2481fc8bb7077f4ed60de9ab21197709269973c5",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c21f7d93_981ee385",
+        "filename": "cmd/jiri/subcommands/project.go",
+        "patchSetId": 34
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-01T18:24:47Z",
+      "side": 1,
+      "message": "This is unnecessary, you already check for and return errors earlier.",
+      "range": {
+        "startLine": 183,
+        "startChar": 0,
+        "endLine": 185,
+        "endChar": 2
+      },
+      "revId": "2481fc8bb7077f4ed60de9ab21197709269973c5",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "931722f5_4d5b8481",
+        "filename": "cmd/jiri/subcommands/resolve.go",
+        "patchSetId": 34
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-01T18:24:47Z",
+      "side": 1,
+      "message": "I think we need to add the `-local-manifest-project` flag here too?",
+      "revId": "2481fc8bb7077f4ed60de9ab21197709269973c5",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
