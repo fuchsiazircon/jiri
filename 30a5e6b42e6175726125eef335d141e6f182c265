@@ -16,6 +16,24 @@
       "message": "Mind adding a comment?\n\n```suggestion\n// getDefaultLocalManifestProjects essentially converts the boolean `-local-manifest\u003dtrue`\n// flag to the repeated `-local-manifest-project` flag. The default is to only include\n// the root manifest project.\nfunc getDefaultLocalManifestProjects(jirix *jiri.X) ([]string, error) {\n```",
       "revId": "30a5e6b42e6175726125eef335d141e6f182c265",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "64716759_d606a8a2",
+        "filename": "cmd/jiri/subcommands/cmd_util.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-04-01T18:51:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cc431ec7_8ddbc0a9",
+      "revId": "30a5e6b42e6175726125eef335d141e6f182c265",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
