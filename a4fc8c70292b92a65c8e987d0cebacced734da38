@@ -41,6 +41,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e94511a1_f2c17c1d",
+        "filename": "cmd/jiri/subcommands/package.go",
+        "patchSetId": 42
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-04-08T19:34:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1fbc418d_6d0b20ed",
+      "range": {
+        "startLine": 74,
+        "startChar": 88,
+        "endLine": 74,
+        "endChar": 91
+      },
+      "revId": "a4fc8c70292b92a65c8e987d0cebacced734da38",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "55a52654_0f733d55",
@@ -54,6 +78,30 @@
       "writtenOn": "2025-04-08T01:38:39Z",
       "side": 1,
       "message": "Why do we need the `else` here? Before it used `LoadUpdatedManifest` either way, but now we\u0027re using `LoadManifestFile` in the `else`. I think we should make sure to use `LoadUpdatedManifest`.",
+      "range": {
+        "startLine": 172,
+        "startChar": 3,
+        "endLine": 172,
+        "endChar": 7
+      },
+      "revId": "a4fc8c70292b92a65c8e987d0cebacced734da38",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbd5635d_4f024ea8",
+        "filename": "cmd/jiri/subcommands/project.go",
+        "patchSetId": 42
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-04-08T19:34:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "55a52654_0f733d55",
       "range": {
         "startLine": 172,
         "startChar": 3,
@@ -81,6 +129,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bdeee9c3_8857b6bb",
+        "filename": "cmd/jiri/subcommands/resolve.go",
+        "patchSetId": 42
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-04-08T19:34:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a3377ffe_6d3cc6ca",
+      "revId": "a4fc8c70292b92a65c8e987d0cebacced734da38",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a599f33e_05b90c05",
@@ -94,6 +160,30 @@
       "writtenOn": "2025-04-08T01:38:39Z",
       "side": 1,
       "message": "Are you sure this is necessary? I would\u0027ve thought the loader would do the right thing here... I think we should go back to using `LoadUpdatedManifest()` just to be safe.",
+      "range": {
+        "startLine": 1526,
+        "startChar": 0,
+        "endLine": 1526,
+        "endChar": 63
+      },
+      "revId": "a4fc8c70292b92a65c8e987d0cebacced734da38",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fd8f4b1a_964cec0a",
+        "filename": "project/project.go",
+        "patchSetId": 42
+      },
+      "lineNbr": 1526,
+      "author": {
+        "id": 62539
+      },
+      "writtenOn": "2025-04-08T19:34:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a599f33e_05b90c05",
       "range": {
         "startLine": 1526,
         "startChar": 0,
