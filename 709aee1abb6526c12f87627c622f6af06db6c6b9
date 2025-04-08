@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "489a1006_f96b547a",
+        "filename": "cmd/jiri/subcommands/run_hooks.go",
+        "patchSetId": 42
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-08T01:38:39Z",
+      "side": 0,
+      "message": "Hm, I wonder why they do different things here... I really don\u0027t understand why they use an updated manifest in some places and not in others :(",
+      "revId": "709aee1abb6526c12f87627c622f6af06db6c6b9",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
