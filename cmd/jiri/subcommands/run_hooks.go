@@ -67,7 +67,7 @@ func (c *runHooksCmd) run(jirix *jiri.X, args []string) (err error) {
 	if !c.localManifest {
 		_, hooks, pkgs, err = project.LoadUpdatedManifest(jirix, localProjects, c.localManifestProjects)
 	} else {
-		if len(c.localManifestProjects) == 0 {
+		if c.localManifest && len(c.localManifestProjects) == 0 {
 			c.localManifestProjects, err = getDefaultLocalManifestProjects(jirix)
 			if err != nil {
 				return err
