@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0efe488_ac4cc163",
+        "filename": "cmd/jiri/subcommands/fetch_pkgs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-22T17:45:10Z",
+      "side": 1,
+      "message": "I think we can just delete this block entirely tbh, `c.localManifestProjects \u003d nil` is a no-op if `len(c.localManifestProjects) \u003d\u003d 0`\n```suggestion\n\t}\n```",
+      "range": {
+        "startLine": 74,
+        "startChar": 2,
+        "endLine": 76,
+        "endChar": 2
+      },
+      "revId": "fb2e1588810c9830b633b4e2ca537c1d9b497f88",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2eb273de_5954c60d",
+        "filename": "cmd/jiri/subcommands/resolve.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-22T17:45:10Z",
+      "side": 1,
+      "message": "Ditto here\n```suggestion\n\t}\n```",
+      "range": {
+        "startLine": 114,
+        "startChar": 3,
+        "endLine": 116,
+        "endChar": 2
+      },
+      "revId": "fb2e1588810c9830b633b4e2ca537c1d9b497f88",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
