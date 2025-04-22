@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c879154a_368124fa",
+        "filename": "cmd/jiri/subcommands/fetch_pkgs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-22T17:31:47Z",
+      "side": 1,
+      "message": "Nit: make sure to propagate the error",
+      "range": {
+        "startLine": 69,
+        "startChar": 26,
+        "endLine": 69,
+        "endChar": 28
+      },
+      "revId": "c822dd7354b4b35196653829e4fd7f76e6aaca45",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3d5e6c9a_9a114ab7",
+        "filename": "cmd/jiri/subcommands/fetch_pkgs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-04-22T17:31:47Z",
+      "side": 1,
+      "message": "This doesn\u0027t look right to me - I think it will make the `-local-manifest-project` flag not work at all, since it will unset it unless `-local-manifest` is set as well.\n\nIf you copied it from somewhere we should probably update that place as well.",
+      "range": {
+        "startLine": 70,
+        "startChar": 3,
+        "endLine": 72,
+        "endChar": 2
+      },
+      "revId": "c822dd7354b4b35196653829e4fd7f76e6aaca45",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
