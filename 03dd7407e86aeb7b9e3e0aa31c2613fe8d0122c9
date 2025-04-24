@@ -41,6 +41,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bf03a45b_a8644b41",
+        "filename": "cipd/cipd.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 783,
+      "author": {
+        "id": 28182
+      },
+      "writtenOn": "2025-04-24T18:34:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c3c20423_8149323a",
+      "range": {
+        "startLine": 783,
+        "startChar": 2,
+        "endLine": 783,
+        "endChar": 70
+      },
+      "revId": "03dd7407e86aeb7b9e3e0aa31c2613fe8d0122c9",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8b6d4037_8b64ff46",
@@ -54,6 +78,24 @@
       "writtenOn": "2025-04-23T20:05:12Z",
       "side": 1,
       "message": "Mind running `gofmt` on the changed files? Some of the indentation here looks a bit off.",
+      "revId": "03dd7407e86aeb7b9e3e0aa31c2613fe8d0122c9",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0683c066_358ed651",
+        "filename": "cipd/cipd_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 28182
+      },
+      "writtenOn": "2025-04-24T18:34:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8b6d4037_8b64ff46",
       "revId": "03dd7407e86aeb7b9e3e0aa31c2613fe8d0122c9",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
