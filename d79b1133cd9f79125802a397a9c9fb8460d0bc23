@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "80d25e4e_7fcd62f7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 46992
+      },
+      "writtenOn": "2025-04-30T16:18:09Z",
+      "side": 1,
+      "message": "At the moment, this script fails without this CL: https://luci-milo.appspot.com/ui/p/turquoise/builders/global.roller/jiri-cipd-client-roller/b8716158539927919745/overview\n\nThat\u0027s because there are currently ~20 git revisions that map to `latest` on AMD64 ([screenshot](https://screenshot.googleplex.com/A6sgHQwa9KKTRPR)), but only ~5 for the less common platform like windows-386 ([screenshot](https://screenshot.googleplex.com/95YQvhuyRW7pbtp))",
+      "revId": "d79b1133cd9f79125802a397a9c9fb8460d0bc23",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
