@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4fab9b7e_7a619d5a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 46992
+      },
+      "writtenOn": "2025-04-30T17:29:34Z",
+      "side": 1,
+      "message": "For posterity, the PSA I intend to send alongside this is: https://screenshot.googleplex.com/BGaSNY2L89Jb9rD",
+      "revId": "32e72a3b7e0c8a909d735106a02ce9336a9ee187",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
