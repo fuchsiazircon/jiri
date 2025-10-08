@@ -28,52 +28,52 @@ type IntervalOpt time.Duration
 func (i IntervalOpt) retryOpt() {}
 
 const (
-	defaultAttempts = 3
-	defaultInterval = 5 * time.Second
+	defaultAttempts    = 3
+	defaultIntervalSec = float64(5.0)
 )
 
 type exponentialBackoff struct {
-	InitialInterval float64
-	MaxInterval     float64
-	Multiplier      float64
-	Iteration       int
-	Rand            *rand.Rand
+	InitialIntervalSec float64
+	MaxIntervalSec     float64
+	Multiplier         float64
+	Iteration          int
+	Rand               *rand.Rand
 }
 
-func newExponentialBackoff(initialInterval float64, maxInterval float64, multiplier float64) *exponentialBackoff {
+func newExponentialBackoff(initialIntervalSec float64, maxIntervalSec float64, multiplier float64) *exponentialBackoff {
 	e := &exponentialBackoff{
-		InitialInterval: initialInterval,
-		MaxInterval:     maxInterval,
-		Multiplier:      multiplier,
-		Iteration:       0,
-		Rand:            rand.New(rand.NewSource(time.Now().UnixNano())),
+		InitialIntervalSec: initialIntervalSec,
+		MaxIntervalSec:     maxIntervalSec,
+		Multiplier:         multiplier,
+		Iteration:          0,
+		Rand:               rand.New(rand.NewSource(time.Now().UnixNano())),
 	}
 	return e
 }
 
 func (e *exponentialBackoff) nextBackoff() time.Duration {
-	next := e.InitialInterval*math.Pow(e.Multiplier, float64(e.Iteration)) + 10*e.Rand.Float64()
+	nextSec := e.InitialIntervalSec*math.Pow(e.Multiplier, float64(e.Iteration)) + 10*e.Rand.Float64()
 	e.Iteration++
-	if next > e.MaxInterval {
-		next = e.MaxInterval
+	if nextSec > e.MaxIntervalSec {
+		nextSec = e.MaxIntervalSec
 	}
-	return time.Duration(float64(time.Second) * next)
+	return time.Duration(float64(time.Second) * nextSec)
 }
 
 // Function retries the given function for the given number of
 // attempts at the given interval.
 func Function(jirix *jiri.X, fn func() error, task string, opts ...RetryOpt) error {
-	attempts, interval := defaultAttempts, defaultInterval
+	attempts, intervalSec := defaultAttempts, defaultIntervalSec
 	for _, opt := range opts {
 		switch typedOpt := opt.(type) {
 		case AttemptsOpt:
 			attempts = int(typedOpt)
 		case IntervalOpt:
-			interval = time.Duration(typedOpt)
+			intervalSec = time.Duration(typedOpt).Seconds()
 		}
 	}
 
-	backoff := newExponentialBackoff(float64(interval), 64, 2)
+	backoff := newExponentialBackoff(intervalSec, 64 /* maxIntervalSec */, 2 /* multiplier */)
 	var err error
 	for i := 1; i <= attempts; i++ {
 		if i > 1 {
