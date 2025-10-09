@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f853f67_f11b32bd",
+        "filename": "retry/retry.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-09T15:15:20Z",
+      "side": 0,
+      "message": "Instead of switching this to be a float, can you switch all the floats to be `time.Duration`s? That\u0027s the preferred way of representing durations in Go, and it avoids needing to include units in variable names.\n\nAnyway, thanks for the fix!",
+      "revId": "5f64bb3a4f155f23dc83e959be3f7b45e1241c67",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
