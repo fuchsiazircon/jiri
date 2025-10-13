@@ -447,6 +447,7 @@ type PackageLock struct {
 	LocalPath   string `json:"path,omitempty"`
 	VersionTag  string `json:"version"`
 	InstanceID  string `json:"instance_id"`
+	Attributes  string `json:"attributes,omitempty"`
 }
 
 // PackageLockKey defines the key used in PackageLocks type
@@ -1425,25 +1426,24 @@ func GenerateJiriLockFile(jirix *jiri.X, manifestFiles []string, resolveConfig R
 			})
 			for _, k := range pkgKeys {
 				v := pkgs[k]
-				if _, ok := pkgsWithMultiVersionsMap[v.Name]; ok {
-					plats, err := v.GetPlatforms()
-					if err != nil {
-						return nil, nil, err
+				plats, err := v.GetPlatforms()
+				if err != nil {
+					return nil, nil, err
+				}
+				expandedNames, err := cipd.Expand(v.Name, plats)
+				if err != nil {
+					return nil, nil, err
+				}
+				for _, expandedName := range expandedNames {
+					lockKey := MakePackageLockKey(expandedName, v.Version)
+					lockEntry, ok := pkgLocks[lockKey]
+					if !ok {
+						jirix.Logger.Debugf("lock key not found in pkgLocks: %v, package: %+v", lockKey, v)
+						continue
 					}
-					expandedNames, err := cipd.Expand(v.Name, plats)
-					if err != nil {
-						return nil, nil, err
-					}
-					for _, expandedName := range expandedNames {
-						lockKey := MakePackageLockKey(expandedName, v.Version)
-						lockEntry, ok := pkgLocks[lockKey]
-						if !ok {
-							jirix.Logger.Errorf("lock key not found in pkgLocks: %v, package: %+v", lockKey, v)
-							return nil, nil, err
-						}
-						lockEntry.LocalPath = v.Path
-						pkgLocks[lockKey] = lockEntry
-					}
+					lockEntry.LocalPath = v.Path
+					lockEntry.Attributes = v.Attributes
+					pkgLocks[lockKey] = lockEntry
 				}
 			}
 		}
