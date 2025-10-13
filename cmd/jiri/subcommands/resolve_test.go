@@ -183,21 +183,25 @@ func TestResolvePackagesPartial(t *testing.T) {
 	expectedLocks := []project.PackageLock{
 		{
 			PackageName: "gn/gn/linux-amd64",
+			LocalPath:   "buildtools/{{.OS}}-x64",
 			VersionTag:  "git_revision:bdb0fd02324b120cacde634a9235405061c8ea06",
 			InstanceID:  "0uGjKAZkJXPZjtYktgEwHiNbwsut_qRsk7ZCGGxi82IC",
 		},
 		{
 			PackageName: "gn/gn/mac-amd64",
+			LocalPath:   "buildtools/{{.OS}}-x64",
 			VersionTag:  "git_revision:bdb0fd02324b120cacde634a9235405061c8ea06",
 			InstanceID:  "rN2F641yR4Bj-H1q8OwC_RiqRpUYxy3hryzRfPER9wcC",
 		},
 		{
 			PackageName: "infra/tools/luci/vpython/linux-amd64",
+			LocalPath:   "buildtools/{{.OS}}-x64",
 			VersionTag:  "git_revision:9a931a5307c46b16b1c12e01e8239d4a73830b89",
 			InstanceID:  "uCjugbKg6wMIF6_H_BHECZQdcGRebhnZ6LzSodPHQ7AC",
 		},
 		{
 			PackageName: "infra/tools/luci/vpython/mac-amd64",
+			LocalPath:   "buildtools/{{.OS}}-x64",
 			VersionTag:  "git_revision:9a931a5307c46b16b1c12e01e8239d4a73830b89",
 			InstanceID:  "yAdok-mh5vfwq1vCAHprmejM9iE7R1t9Wn6RxrWmAAEC",
 		},
@@ -234,7 +238,7 @@ func TestResolvePackagesPartial(t *testing.T) {
 	for _, v := range expectedLocks {
 		if pkgLock, ok := pkgLocks[v.Key()]; ok {
 			if pkgLock != v {
-				t.Errorf("expecting instance id %q for package %q, got %q", v.InstanceID, v.PackageName, pkgLock.InstanceID)
+				t.Errorf("expecting instance %v for package %q, got %v", v, v.PackageName, pkgLock)
 			}
 		} else {
 			t.Errorf("package %q not found in generated lockfile", v.PackageName)
