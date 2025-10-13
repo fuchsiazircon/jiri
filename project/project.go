@@ -447,6 +447,7 @@ type PackageLock struct {
 	LocalPath   string `json:"path,omitempty"`
 	VersionTag  string `json:"version"`
 	InstanceID  string `json:"instance_id"`
+	Attributes  string `json:"attributes,omitempty"`
 }
 
 // PackageLockKey defines the key used in PackageLocks type
@@ -488,13 +489,61 @@ type ResolveConfig interface {
 
 // UnmarshalLockEntries unmarshals project locks and package locks from
 // jsonData.
-func UnmarshalLockEntries(jsonData []byte) (ProjectLocks, PackageLocks, error) {
+func UnmarshalLockEntries(jsonData []byte) (ProjectLocks, PackageLocks, string, error) {
 	projectLocks := make(ProjectLocks)
 	pkgLocks := make(PackageLocks)
-	var entries []map[string]string
-	if err := json.Unmarshal(jsonData, &entries); err != nil {
-		return nil, nil, err
+	var data interface{}
+	if err := json.Unmarshal(jsonData, &data); err != nil {
+		return nil, nil, "", err
 	}
+
+	var entries []map[string]string
+	var version string
+	var ok bool
+
+	switch v := data.(type) {
+	case []interface{}:
+		version = "0.0"
+		for _, item := range v {
+			if entry, ok := item.(map[string]interface{}); ok {
+				strMap := make(map[string]string)
+				for key, value := range entry {
+					if strValue, ok := value.(string); ok {
+						strMap[key] = strValue
+					}
+				}
+				entries = append(entries, strMap)
+			} else {
+				return nil, nil, "", fmt.Errorf("invalid entry type in list: %T", item)
+			}
+		}
+	case map[string]interface{}:
+		version, ok = v["version"].(string)
+		if !ok {
+			return nil, nil, "", fmt.Errorf("invalid or missing version field")
+		}
+
+		entriesData, ok := v["entries"].([]interface{})
+		if !ok {
+			return nil, nil, "", fmt.Errorf("invalid or missing entries field")
+		}
+		for _, item := range entriesData {
+			if entry, ok := item.(map[string]interface{}); ok {
+				strMap := make(map[string]string)
+				for key, value := range entry {
+					if strValue, ok := value.(string); ok {
+						strMap[key] = strValue
+					}
+				}
+				entries = append(entries, strMap)
+			} else {
+				return nil, nil, "", fmt.Errorf("invalid entry type in map: %T", item)
+			}
+		}
+	default:
+		return nil, nil, "", fmt.Errorf("invalid json format: expected map or list, got %T", v)
+	}
+
 	for _, entry := range entries {
 		if pkgName, ok := entry["package"]; ok {
 			pkgLock := PackageLock{
@@ -502,6 +551,7 @@ func UnmarshalLockEntries(jsonData []byte) (ProjectLocks, PackageLocks, error) {
 				VersionTag:  entry["version"],
 				InstanceID:  entry["instance_id"],
 				LocalPath:   entry["path"],
+				Attributes:  entry["attributes"],
 			}
 			if v, ok := pkgLocks[pkgLock.Key()]; ok {
 				// HACK: allow the same package to be pinned to the same version
@@ -512,7 +562,7 @@ func UnmarshalLockEntries(jsonData []byte) (ProjectLocks, PackageLocks, error) {
 				// in the inputs to the PackageLock key, but that would require
 				// adding `path` fields to all existing lockfiles.
 				if v.InstanceID != pkgLock.InstanceID {
-					return nil, nil, fmt.Errorf("package %q has more than 1 version lock %q, %q", pkgName, v.InstanceID, pkgLock.InstanceID)
+					return nil, nil, "", fmt.Errorf("package %q has more than 1 version lock %q, %q", pkgName, v.InstanceID, pkgLock.InstanceID)
 				}
 			}
 			pkgLocks[pkgLock.Key()] = pkgLock
@@ -524,14 +574,14 @@ func UnmarshalLockEntries(jsonData []byte) (ProjectLocks, PackageLocks, error) {
 			}
 			if v, ok := projectLocks[projectLock.Key()]; ok {
 				if v != projectLock {
-					return nil, nil, fmt.Errorf("package %q has more than 1 revision lock %q, %q", repoURL, v.Revision, projectLock.Revision)
+					return nil, nil, "", fmt.Errorf("package %q has more than 1 revision lock %q, %q", repoURL, v.Revision, projectLock.Revision)
 				}
 			}
 			projectLocks[projectLock.Key()] = projectLock
 		}
 		// Ignore unknown lockfile entries without raising an error
 	}
-	return projectLocks, pkgLocks, nil
+	return projectLocks, pkgLocks, version, nil
 }
 
 // MarshalLockEntries marshals project locks and package locks into
@@ -1332,7 +1382,7 @@ func getChangedLocksPkgs(ePkgLocks PackageLocks, pkgs Packages) (PackageLocks, P
 func GenerateJiriLockFile(jirix *jiri.X, manifestFiles []string, resolveConfig ResolveConfig) error {
 	jirix.Logger.Debugf("Generate jiri lockfile for manifests %v to %q", manifestFiles, resolveConfig.LockFilePath())
 
-	resolveLocks := func(jirix *jiri.X, manifestFiles []string, resolveFully bool, ePkgLocks PackageLocks) (projectLocks ProjectLocks, pkgLocks PackageLocks, err error) {
+	resolveLocks := func(jirix *jiri.X, manifestFiles []string, resolveFully bool, ePkgLocks PackageLocks, version string) (projectLocks ProjectLocks, pkgLocks PackageLocks, err error) {
 		projects, pkgs, err := loadManifestFiles(jirix, manifestFiles, resolveConfig.LocalManifestProjects())
 		if err != nil {
 			return nil, nil, err
@@ -1425,25 +1475,26 @@ func GenerateJiriLockFile(jirix *jiri.X, manifestFiles []string, resolveConfig R
 			})
 			for _, k := range pkgKeys {
 				v := pkgs[k]
-				if _, ok := pkgsWithMultiVersionsMap[v.Name]; ok {
-					plats, err := v.GetPlatforms()
-					if err != nil {
-						return nil, nil, err
+				plats, err := v.GetPlatforms()
+				if err != nil {
+					return nil, nil, err
+				}
+				expandedNames, err := cipd.Expand(v.Name, plats)
+				if err != nil {
+					return nil, nil, err
+				}
+				for _, expandedName := range expandedNames {
+					lockKey := MakePackageLockKey(expandedName, v.Version)
+					lockEntry, ok := pkgLocks[lockKey]
+					if !ok {
+						jirix.Logger.Debugf("lock key not found in pkgLocks: %v, package: %+v", lockKey, v)
+						continue
 					}
-					expandedNames, err := cipd.Expand(v.Name, plats)
-					if err != nil {
-						return nil, nil, err
-					}
-					for _, expandedName := range expandedNames {
-						lockKey := MakePackageLockKey(expandedName, v.Version)
-						lockEntry, ok := pkgLocks[lockKey]
-						if !ok {
-							jirix.Logger.Errorf("lock key not found in pkgLocks: %v, package: %+v", lockKey, v)
-							return nil, nil, err
-						}
+					if version == "1.0" {
 						lockEntry.LocalPath = v.Path
-						pkgLocks[lockKey] = lockEntry
+						lockEntry.Attributes = v.Attributes
 					}
+					pkgLocks[lockKey] = lockEntry
 				}
 			}
 		}
@@ -1452,17 +1503,18 @@ func GenerateJiriLockFile(jirix *jiri.X, manifestFiles []string, resolveConfig R
 
 	resolveFully := false
 	var ePkgLocks PackageLocks
+	var version string
 	// Read existing lockfile.
 	jsonData, err := os.ReadFile(resolveConfig.LockFilePath())
 	if err == nil {
-		_, ePkgLocks, err = UnmarshalLockEntries(jsonData)
+		_, ePkgLocks, version, err = UnmarshalLockEntries(jsonData)
 	}
 	if err != nil {
 		resolveFully = true
 	}
 	resolveFully = resolveFully || resolveConfig.FullResolve()
 
-	projectLocks, pkgLocks, err := resolveLocks(jirix, manifestFiles, resolveFully, ePkgLocks)
+	projectLocks, pkgLocks, err := resolveLocks(jirix, manifestFiles, resolveFully, ePkgLocks, version)
 	if err != nil {
 		return err
 	}

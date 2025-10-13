@@ -171,7 +171,7 @@ func updateLocks(jirix *jiri.X, tempDir, lockfile string, backup, projects map[s
 		return err
 	}
 
-	projectLocks, packageLocks, err := project.UnmarshalLockEntries(bin)
+	projectLocks, packageLocks, _, err := project.UnmarshalLockEntries(bin)
 	if err != nil {
 		return err
 	}
