@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "35b68906_8ecafbc7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-14T16:06:57Z",
+      "side": 1,
+      "message": "I\u0027m adding the path and attributes into generated lock files. Tested locally and it indeed added the right fields, but want to first check with you on the method before I work on the tests.",
+      "revId": "8e497be9d5303a966ed0700ac3f137694e32bfbe",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
