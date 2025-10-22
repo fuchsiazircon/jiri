@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "943cc194_986183c6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 33992
+      },
+      "writtenOn": "2025-10-22T23:29:49Z",
+      "side": 1,
+      "message": "seems like the bug it was trying to fix was b/42120519. Do you think this shouldn\u0027t be an issue anymore?",
+      "revId": "898d94fabb0ee17d7cff3346637f1fc62136660d",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
