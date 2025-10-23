@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "599f86ff_98391f80",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-23T02:58:49Z",
+      "side": 1,
+      "message": "Per our offline discussion, we updated this CL to check based on version",
+      "revId": "d42416ddc27bcfb4569c76e4c978784aff262639",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
