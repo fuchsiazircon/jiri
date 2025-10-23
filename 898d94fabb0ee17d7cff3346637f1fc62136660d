@@ -16,6 +16,24 @@
       "message": "seems like the bug it was trying to fix was b/42120519. Do you think this shouldn\u0027t be an issue anymore?",
       "revId": "898d94fabb0ee17d7cff3346637f1fc62136660d",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "531ec1a1_053c731b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-23T15:48:52Z",
+      "side": 1,
+      "message": "Hmm, the bug only mentions doing exponential backoff but doesn\u0027t provide justification for jitter. We still do exponential backoff after this CL, just without jitter/randomization, which I think is fine given the bug description.",
+      "parentUuid": "943cc194_986183c6",
+      "revId": "898d94fabb0ee17d7cff3346637f1fc62136660d",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
