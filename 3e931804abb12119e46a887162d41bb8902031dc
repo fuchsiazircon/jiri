@@ -18,6 +18,24 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "650ae0d3_b81b707f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-24T17:45:22Z",
+      "side": 1,
+      "message": "Sure, added.",
+      "parentUuid": "7a5fffe3_e62d0110",
+      "revId": "3e931804abb12119e46a887162d41bb8902031dc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6a6a4948_96416b43",
@@ -41,6 +59,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "722d01d9_6df70d35",
+        "filename": "project/project.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 546,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-24T17:45:22Z",
+      "side": 1,
+      "message": "Yeah that is better. Changed.",
+      "parentUuid": "6a6a4948_96416b43",
+      "range": {
+        "startLine": 495,
+        "startChar": 0,
+        "endLine": 546,
+        "endChar": 0
+      },
+      "revId": "3e931804abb12119e46a887162d41bb8902031dc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1de91170_23ff8ef3",
@@ -54,6 +96,30 @@
       "writtenOn": "2025-10-24T17:26:59Z",
       "side": 1,
       "message": "Maybe just check `version !\u003d \"0.0\"` to ensure these fields get added for any new versions.",
+      "range": {
+        "startLine": 1504,
+        "startChar": 16,
+        "endLine": 1504,
+        "endChar": 24
+      },
+      "revId": "3e931804abb12119e46a887162d41bb8902031dc",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a0588db8_58b32629",
+        "filename": "project/project.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 1504,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-24T17:45:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1de91170_23ff8ef3",
       "range": {
         "startLine": 1504,
         "startChar": 16,
