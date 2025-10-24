@@ -34,6 +34,24 @@
       "parentUuid": "bd92d796_97828df0",
       "revId": "0a248934cab79961e0de42d719b5304fd04dccf0",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "988f8aa1_33117c98",
+        "filename": "project/project.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 502,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-24T17:56:43Z",
+      "side": 1,
+      "message": "Yeah we are going to use the value read from the lockfile directly.",
+      "parentUuid": "1119e7be_2d3e5e5f",
+      "revId": "0a248934cab79961e0de42d719b5304fd04dccf0",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
