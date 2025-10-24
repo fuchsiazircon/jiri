@@ -16,6 +16,24 @@
       "message": "Did you mean to add `version \u003d \"1.0\"` here?",
       "revId": "0a248934cab79961e0de42d719b5304fd04dccf0",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1119e7be_2d3e5e5f",
+        "filename": "project/project.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 502,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-24T17:55:35Z",
+      "side": 1,
+      "message": "Oh never mind, I saw line 508 😄",
+      "parentUuid": "bd92d796_97828df0",
+      "revId": "0a248934cab79961e0de42d719b5304fd04dccf0",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
   ]
 }
