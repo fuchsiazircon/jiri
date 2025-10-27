@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6853e292_728593d9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-27T02:07:36Z",
+      "side": 1,
+      "message": "Now re-verified with fuchsia jiri manifest again to make sure the jiri.lock would not change with this new jiri binary:\n```\n$ go install ./cmd/jiri \u0026\u0026 ~/go/bin/jiri resolve -output\u003d/usr/local/google/home/lijiaming/fuchsia/manifests/jiri.lock /usr/local/google/home/lijiaming/fuchsia/manifests/platform\n```\n\nThis should guarantee the soft transition does not break the existing jiri.lock check.",
+      "revId": "9797797ae3e7083e1e13ea3ee763617f34ab3053",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
