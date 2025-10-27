@@ -72,6 +72,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7be82b7c_62790189",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 607,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-27T23:46:22Z",
+      "side": 1,
+      "message": "Yeah that\u0027s better. Changed the logic here",
+      "parentUuid": "ef116041_5516ab05",
+      "range": {
+        "startLine": 604,
+        "startChar": 2,
+        "endLine": 607,
+        "endChar": 3
+      },
+      "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fefc1938_7ebbd9fa",
