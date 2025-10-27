@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "42543b61_a74eb6e9",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 607,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-27T21:35:59Z",
+      "side": 1,
+      "message": "Actually they are not really identical. we have entries as `[]any` as it can be PackageLock/ProjectLock, but in line 503 we read it to a `[]map[string]string` as we want to force it into string map. We would have more validation/parsing logic if we want to use the same class here. If you still believe it is clearer I can change it to the same struct but want to confirm with you first.",
+      "parentUuid": "6c2da2e7_926d84a9",
+      "range": {
+        "startLine": 604,
+        "startChar": 2,
+        "endLine": 607,
+        "endChar": 3
+      },
+      "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "fefc1938_7ebbd9fa",
         "filename": "project/project.go",
         "patchSetId": 4
@@ -37,6 +61,30 @@
       "writtenOn": "2025-10-27T20:44:36Z",
       "side": 1,
       "message": "FWIW this still isn\u0027t quite correct – version 0.0 lockfiles should still have `LocalPath` set if the package is in `pkgsWithMultiVersionsMap`.\n\nHowever, it works fine as long as you run against an existing jiri.lock file because it preserves `path` fields in the existing file. But you can see the bug if you try deleting the existing lockfile before running `jiri resolve`.\n\nSince we normally run against an existing lockfile anyway I\u0027m ok with leaving this as-is for simplicity. But in that case, please delete the logic that computes `pkgsWithMultiVersionsMap` (lines 1420-1433) since it\u0027s no longer needed.",
+      "range": {
+        "startLine": 1472,
+        "startChar": 5,
+        "endLine": 1473,
+        "endChar": 34
+      },
+      "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "44f1f158_aecbcdce",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1473,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-27T21:35:59Z",
+      "side": 1,
+      "message": "Yeah I feel the same on leaving it as it is, as we are going to migrate to version 1.0 anyway and drop these logic. `pkgsWithMultiVersionsMap` related logic is removed.",
+      "parentUuid": "fefc1938_7ebbd9fa",
       "range": {
         "startLine": 1472,
         "startChar": 5,
@@ -60,6 +108,24 @@
       "writtenOn": "2025-10-27T20:44:36Z",
       "side": 1,
       "message": "We should have the version default to \"1.0\" if the file doesn\u0027t exist, so we always use the new schema for newly generated lockfiles.",
+      "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ebcb9f33_7014b6b2",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1490,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-27T21:35:59Z",
+      "side": 1,
+      "message": "Yes I added the version \u003d 1.0 if we want to `resolveFully`.",
+      "parentUuid": "7d80abb7_72859a17",
       "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     }
