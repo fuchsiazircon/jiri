@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c2da2e7_926d84a9",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 607,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-27T20:44:36Z",
+      "side": 1,
+      "message": "While you\u0027re here again, could you deduplicate this with the struct definition on line 503 to ensure we always use the same schema when reading vs. writing?",
+      "range": {
+        "startLine": 604,
+        "startChar": 2,
+        "endLine": 607,
+        "endChar": 3
+      },
+      "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fefc1938_7ebbd9fa",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1473,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-27T20:44:36Z",
+      "side": 1,
+      "message": "FWIW this still isn\u0027t quite correct – version 0.0 lockfiles should still have `LocalPath` set if the package is in `pkgsWithMultiVersionsMap`.\n\nHowever, it works fine as long as you run against an existing jiri.lock file because it preserves `path` fields in the existing file. But you can see the bug if you try deleting the existing lockfile before running `jiri resolve`.\n\nSince we normally run against an existing lockfile anyway I\u0027m ok with leaving this as-is for simplicity. But in that case, please delete the logic that computes `pkgsWithMultiVersionsMap` (lines 1420-1433) since it\u0027s no longer needed.",
+      "range": {
+        "startLine": 1472,
+        "startChar": 5,
+        "endLine": 1473,
+        "endChar": 34
+      },
+      "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7d80abb7_72859a17",
+        "filename": "project/project.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1490,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-27T20:44:36Z",
+      "side": 1,
+      "message": "We should have the version default to \"1.0\" if the file doesn\u0027t exist, so we always use the new schema for newly generated lockfiles.",
+      "revId": "2dcf6caeb3d4db90aa7492265a3052d435939be6",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
