@@ -1,0 +1,68 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a1ce48da_9de9dd3e",
+        "filename": "project/project.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 493,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-28T14:57:06Z",
+      "side": 1,
+      "message": "Nit: maybe add an `omitempty` so we don\u0027t emit empty fields if project locks are disabled.",
+      "range": {
+        "startLine": 493,
+        "startChar": 39,
+        "endLine": 493,
+        "endChar": 40
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "96106676_a2c5f351",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "project/project.go",
+              "range": {
+                "startLine": 493,
+                "startChar": 0,
+                "endLine": 495,
+                "endChar": 0
+              },
+              "replacement": "\tProjects []ProjectLock `json:\"projects,omitempty\"`\n\tPackages []PackageLock `json:\"packages,omitempty\"`\n"
+            }
+          ]
+        }
+      ],
+      "revId": "b1b696b33efc4795879eba89708b0e253140b033",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ccfb5a1f_2135465c",
+        "filename": "project/project.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 544,
+      "author": {
+        "id": 37097
+      },
+      "writtenOn": "2025-10-28T14:57:06Z",
+      "side": 1,
+      "message": "Should we copy this logic for the new format too?",
+      "range": {
+        "startLine": 542,
+        "startChar": 4,
+        "endLine": 544,
+        "endChar": 5
+      },
+      "revId": "b1b696b33efc4795879eba89708b0e253140b033",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    }
+  ]
+}
