@@ -42,6 +42,30 @@
       "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "47ad49f7_8d7e9369",
+        "filename": "project/project.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 493,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-28T16:34:39Z",
+      "side": 1,
+      "message": "Thought I added. Fixed :)",
+      "parentUuid": "a1ce48da_9de9dd3e",
+      "range": {
+        "startLine": 493,
+        "startChar": 39,
+        "endLine": 493,
+        "endChar": 40
+      },
+      "revId": "b1b696b33efc4795879eba89708b0e253140b033",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ccfb5a1f_2135465c",
@@ -55,6 +79,30 @@
       "writtenOn": "2025-10-28T14:57:06Z",
       "side": 1,
       "message": "Should we copy this logic for the new format too?",
+      "range": {
+        "startLine": 542,
+        "startChar": 4,
+        "endLine": 544,
+        "endChar": 5
+      },
+      "revId": "b1b696b33efc4795879eba89708b0e253140b033",
+      "serverId": "ccdefb6c-23ea-33ff-848c-339fc6ca2269"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ab60588_5925d130",
+        "filename": "project/project.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 544,
+      "author": {
+        "id": 36873
+      },
+      "writtenOn": "2025-10-28T16:34:39Z",
+      "side": 1,
+      "message": "Yeah added this check as well",
+      "parentUuid": "ccfb5a1f_2135465c",
       "range": {
         "startLine": 542,
         "startChar": 4,
