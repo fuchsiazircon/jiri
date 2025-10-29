@@ -448,6 +448,7 @@ type PackageLock struct {
 	VersionTag  string `json:"version"`
 	InstanceID  string `json:"instance_id"`
 	Attributes  string `json:"attributes,omitempty"`
+	Platform    string `json:"platform,omitempty"`
 }
 
 // PackageLockKey defines the key used in PackageLocks type
@@ -489,7 +490,9 @@ type ResolveConfig interface {
 
 // LockFile represents the structure of the lock file.
 type LockFile struct {
-	Version  string        `json:"version"`
+	// Version is the version of the lockfile schema used by this lockfile.
+	// Latest version is "1.0".
+	Version  string        `json:"lock_version"`
 	Projects []ProjectLock `json:"projects,omitempty"`
 	Packages []PackageLock `json:"packages,omitempty"`
 }
@@ -1472,11 +1475,18 @@ func GenerateJiriLockFile(jirix *jiri.X, manifestFiles []string, resolveConfig R
 				if err != nil {
 					return nil, nil, err
 				}
-				expandedNames, err := cipd.Expand(v.Name, plats)
-				if err != nil {
-					return nil, nil, err
-				}
-				for _, expandedName := range expandedNames {
+				for _, plat := range plats {
+					expandedNames, err := cipd.Expand(v.Name, []cipd.Platform{plat})
+					if err != nil {
+						return nil, nil, err
+					}
+					if len(expandedNames) == 0 {
+						// This may happen if the package name does not allow
+						// the specified platform.
+						// E.g. "example/linux-${arch=amd64}" with "linux-arm64".
+						return nil, nil, fmt.Errorf("package %q does not support platform %q", v.Name, plat)
+					}
+					expandedName := expandedNames[0]
 					lockKey := MakePackageLockKey(expandedName, v.Version)
 					lockEntry, ok := pkgLocks[lockKey]
 					if !ok {
@@ -1484,8 +1494,17 @@ func GenerateJiriLockFile(jirix *jiri.X, manifestFiles []string, resolveConfig R
 						continue
 					}
 					if version != "0.0" {
-						lockEntry.LocalPath = v.Path
+						path, err := v.ResolvePathForPlatform(plat)
+						if err != nil {
+							return nil, nil, err
+						}
+						lockEntry.LocalPath = path
 						lockEntry.Attributes = v.Attributes
+						// If this package differs between platforms, specify
+						// the platform that it should be installed for.
+						if v.Name != expandedName {
+							lockEntry.Platform = plat.String()
+						}
 					}
 					pkgLocks[lockKey] = lockEntry
 				}

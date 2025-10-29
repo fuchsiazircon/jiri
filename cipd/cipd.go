@@ -41,12 +41,12 @@ const (
 )
 
 var (
-	// CipdPlatform represents the current runtime platform in cipd platform notation.
-	CipdPlatform   Platform
-	cipdOS         string
-	cipdArch       string
-	selfUpdateOnce sync.Once
-	templateRE     = regexp.MustCompile(`\${[^}]*}`)
+	// CurrentPlatform represents the current runtime platform in cipd platform notation.
+	CurrentPlatform Platform
+	cipdOS          string
+	cipdArch        string
+	selfUpdateOnce  sync.Once
+	templateRE      = regexp.MustCompile(`\${[^}]*}`)
 
 	// ErrSkipTemplate may be returned from Expander.Expand to indicate that
 	// a given expansion doesn't apply to the current template parameters. For
@@ -83,17 +83,17 @@ func init() {
 	if cipdArch == "arm" {
 		cipdArch = "armv6l"
 	}
-	CipdPlatform = Platform{cipdOS, cipdArch}
+	CurrentPlatform = Platform{cipdOS, cipdArch}
 }
 
 // FetchBinary downloads CIPD to the specified path.
 func FetchBinary(jirix *jiri.X, binaryPath string) error {
 	// Fetch cipd digest
-	digest, _, err := fetchDigest(CipdPlatform.String())
+	digest, _, err := fetchDigest(CurrentPlatform.String())
 	if err != nil {
 		return err
 	}
-	return fetchBinaryImpl(jirix, binaryPath, CipdPlatform.String(), cipdVersion, digest)
+	return fetchBinaryImpl(jirix, binaryPath, CurrentPlatform.String(), cipdVersion, digest)
 }
 
 func fetchBinaryImpl(jirix *jiri.X, binaryPath, platform, version, digest string) error {
@@ -747,7 +747,6 @@ func (t Expander) Expand(template string) (pkg string, err error) {
 // do not match the requirements in cipdPath.
 func Expand(cipdPath string, platforms []Platform) ([]string, error) {
 	output := make([]string, 0)
-	//expanders := make([]Expander, 0)
 	if !MustExpand(cipdPath) {
 		output = append(output, cipdPath)
 		return output, nil

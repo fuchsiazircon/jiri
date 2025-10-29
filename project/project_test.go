@@ -2405,10 +2405,10 @@ func TestGetPath(t *testing.T) {
 	t.Parallel()
 
 	testPkgs := []project.Package{
-		{Name: "test0", Version: "version", Path: "A/test0"},
-		{Name: "test1/${platform}", Version: "version", Path: ""},
-		{Name: "test2/${os}-${arch}", Version: "version", Path: ""},
-		{Name: "test3/${platform=linux-armv6l}", Version: "version", Path: ""},
+		{Name: "test0", Version: "version", RawPath: "A/test0"},
+		{Name: "test1/${platform}", Version: "version", RawPath: ""},
+		{Name: "test2/${os}-${arch}", Version: "version", RawPath: ""},
+		{Name: "test3/${platform=linux-armv6l}", Version: "version", RawPath: ""},
 	}
 	testResults := []string{
 		"A/test0",
@@ -2418,12 +2418,12 @@ func TestGetPath(t *testing.T) {
 	}
 
 	for i, v := range testPkgs {
-		defaultPath, err := v.GetPath()
+		defaultPath, err := v.ResolvePath()
 		if err != nil {
 			t.Errorf("TestGetPath failed due to error: %v", err)
 		}
 		if strings.HasSuffix(testResults[i], "/") {
-			testResults[i] += cipd.CipdPlatform.String()
+			testResults[i] += cipd.CurrentPlatform.String()
 		}
 		if testResults[i] != defaultPath {
 			t.Errorf("expecting %q, got %q", testResults[i], defaultPath)
@@ -2551,13 +2551,13 @@ func TestOptionalProjectsAndPackages(t *testing.T) {
 	}
 	pkg0 := project.Package{
 		Name:       "gn/gn/${platform}",
-		Path:       "path-optional-pkg0",
+		RawPath:    "path-optional-pkg0",
 		Version:    "git_revision:bdb0fd02324b120cacde634a9235405061c8ea06",
 		Attributes: "debug,testing",
 	}
 	pkg1 := project.Package{
 		Name:       "fuchsia/tools/jiri/${platform}",
-		Path:       "path-optional-pkg1",
+		RawPath:    "path-optional-pkg1",
 		Version:    "git_revision:05715c8fbbdb952ab38e50533a1b653445e74b40",
 		Attributes: "",
 	}
@@ -2595,8 +2595,8 @@ func TestOptionalProjectsAndPackages(t *testing.T) {
 	for i := numProjects; i < numOptionalProjects+numProjects; i++ {
 		assertNotExist(localProjects[i].Path)
 	}
-	assertNotExist(filepath.Join(fake.X.Root, pkg0.Path))
-	assertExist(filepath.Join(fake.X.Root, pkg1.Path))
+	assertNotExist(filepath.Join(fake.X.Root, pkg0.RawPath))
+	assertExist(filepath.Join(fake.X.Root, pkg1.RawPath))
 
 	// Try setting attributes to "optional, testing"
 	fake.X.FetchingAttrs = "optional, testing"
@@ -2607,8 +2607,8 @@ func TestOptionalProjectsAndPackages(t *testing.T) {
 	for i := numProjects; i < numOptionalProjects+numProjects; i++ {
 		assertExist(localProjects[i].Path)
 	}
-	assertExist(filepath.Join(fake.X.Root, pkg0.Path))
-	assertExist(filepath.Join(fake.X.Root, pkg1.Path))
+	assertExist(filepath.Join(fake.X.Root, pkg0.RawPath))
+	assertExist(filepath.Join(fake.X.Root, pkg1.RawPath))
 
 	// Reset optional attributes
 	fake.X.FetchingAttrs = "nonexist"
@@ -2619,8 +2619,8 @@ func TestOptionalProjectsAndPackages(t *testing.T) {
 	for i := numProjects; i < numOptionalProjects+numProjects; i++ {
 		assertNotExist(localProjects[i].Path)
 	}
-	assertNotExist(filepath.Join(fake.X.Root, pkg0.Path))
-	assertExist(filepath.Join(fake.X.Root, pkg1.Path))
+	assertNotExist(filepath.Join(fake.X.Root, pkg0.RawPath))
+	assertExist(filepath.Join(fake.X.Root, pkg1.RawPath))
 }
 
 func TestMultiplePackageVersions(t *testing.T) {
@@ -2630,12 +2630,12 @@ func TestMultiplePackageVersions(t *testing.T) {
 
 	pkg0 := project.Package{
 		Name:    "fuchsia/tools/jiri/${platform}",
-		Path:    "path-multi-pkg0",
+		RawPath: "path-multi-pkg0",
 		Version: "git_revision:9904764ed228c7fb87bfb252762952b502d1e360",
 	}
 	pkg1 := project.Package{
 		Name:    "fuchsia/tools/jiri/${platform}",
-		Path:    "path-multi-pkg1",
+		RawPath: "path-multi-pkg1",
 		Version: "git_revision:05715c8fbbdb952ab38e50533a1b653445e74b40",
 	}
 
@@ -2659,8 +2659,8 @@ func TestMultiplePackageVersions(t *testing.T) {
 
 	fake.UpdateUniverse(true)
 
-	assertExist(filepath.Join(fake.X.Root, pkg0.Path))
-	assertExist(filepath.Join(fake.X.Root, pkg1.Path))
+	assertExist(filepath.Join(fake.X.Root, pkg0.RawPath))
+	assertExist(filepath.Join(fake.X.Root, pkg1.RawPath))
 }
 
 func TestPackageConflics(t *testing.T) {
@@ -2670,12 +2670,12 @@ func TestPackageConflics(t *testing.T) {
 
 	pkg0 := project.Package{
 		Name:    "fuchsia/tools/jiri/${platform}",
-		Path:    "path-multi-pkg0",
+		RawPath: "path-multi-pkg0",
 		Version: "git_revision:9904764ed228c7fb87bfb252762952b502d1e360",
 	}
 	pkg1 := project.Package{
 		Name:    "fuchsia/tools/jiri/${platform}",
-		Path:    "path-multi-pkg0",
+		RawPath: "path-multi-pkg0",
 		Version: "git_revision:05715c8fbbdb952ab38e50533a1b653445e74b40",
 	}
 
