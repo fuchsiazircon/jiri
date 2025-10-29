@@ -622,14 +622,22 @@ func (p *Package) defaultPlatforms() string {
 }
 
 // GetPath returns the relative path that Package p should be
-// downloaded to.
+// downloaded to for the *current* platform.
 func (p *Package) GetPath() (string, error) {
+	return p.GetPathForPlatform(cipd.CipdPlatform)
+}
+
+// GetPath returns the relative path that Package p should be
+// downloaded to for the given platform.
+func (p *Package) GetPathForPlatform(plat cipd.Platform) (string, error) {
+	// TODO(olivernewman): Is this needed? I don't think we should be having
+	// default paths, `path` should be required.
 	if p.Path == "" {
 		cipdPath := p.Name
 		// Replace template with current platform information.
 		// If failed, skip filling in default path.
 		if cipd.MustExpand(cipdPath) {
-			expanded, err := cipd.Expand(cipdPath, []cipd.Platform{cipd.CipdPlatform})
+			expanded, err := cipd.Expand(cipdPath, []cipd.Platform{plat})
 			if err != nil {
 				return "", err
 			}
@@ -647,7 +655,18 @@ func (p *Package) GetPath() (string, error) {
 		}
 		return "prebuilt", nil
 	}
-	return p.Path, nil
+
+	tmpl, err := template.New("pack").Parse(p.Path)
+	if err != nil {
+		return "", fmt.Errorf("parsing package path %q failed", p.Path)
+	}
+	var buf strings.Builder
+	// subdir is using fuchsia platform format instead of
+	// using cipd platform format
+	if err := tmpl.Execute(&buf, cipd.FuchsiaPlatform(plat)); err != nil {
+		return "", err
+	}
+	return buf.String(), nil
 }
 
 // GetPlatforms returns the platforms information of
@@ -1110,15 +1129,6 @@ func (p *Package) cipdDecl(jirix *jiri.X) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	tmpl, err := template.New("pack").Parse(subdir)
-	if err != nil {
-		return "", fmt.Errorf("parsing package path %q failed", subdir)
-	}
-	var subdirBuf bytes.Buffer
-	// subdir is using fuchsia platform format instead of
-	// using cipd platform format
-	tmpl.Execute(&subdirBuf, cipd.FuchsiaPlatform(cipd.CipdPlatform))
-	subdir = subdirBuf.String()
 	buf.WriteString(fmt.Sprintf("@Subdir %s\n", subdir))
 	// Write package version line to cipd declaration
 	plats, err := p.GetPlatforms()

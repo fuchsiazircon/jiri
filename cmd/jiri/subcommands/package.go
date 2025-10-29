@@ -5,18 +5,14 @@
 package subcommands
 
 import (
-	"bytes"
 	"context"
 	"flag"
 	"fmt"
-	"path/filepath"
 	"regexp"
 	"sort"
-	"text/template"
 
 	"github.com/google/subcommands"
 	"go.fuchsia.dev/jiri"
-	"go.fuchsia.dev/jiri/cipd"
 	"go.fuchsia.dev/jiri/project"
 )
 
@@ -102,15 +98,6 @@ func (c *packageCmd) run(jirix *jiri.X, args []string) error {
 		if err != nil {
 			return err
 		}
-		tmpl, err := template.New("pack").Parse(pkgPath)
-		if err != nil {
-			return fmt.Errorf("parsing package path %q failed", pkgPath)
-		}
-		var subdirBuf bytes.Buffer
-		// subdir is using fuchsia platform format instead of
-		// using cipd platform format
-		tmpl.Execute(&subdirBuf, cipd.FuchsiaPlatform(cipd.CipdPlatform))
-		pkgPath = filepath.Join(jirix.Root, subdirBuf.String())
 
 		platforms, err := pkg.GetPlatforms()
 		if err != nil {
