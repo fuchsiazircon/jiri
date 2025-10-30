@@ -14,15 +14,24 @@ import (
 	"go.fuchsia.dev/jiri/jiritest"
 )
 
-func TestManifest(t *testing.T) {
-	t.Parallel()
+func runCommand(t *testing.T, cmd manifestCmd, args []string) (string, error) {
+	t.Helper()
 
+	// Set up a fake Jiri root to pass to our command.
+	fake := jiritest.NewFakeJiriRoot(t)
+
+	stdout, _, err := collectStdio(fake.X, args, cmd.run)
+	return stdout, err
+}
+
+func createTestManifestFile(t *testing.T) string {
+	t.Helper()
 	// Create a test manifest file.
 	testManifestFile, err := os.CreateTemp(t.TempDir(), "test_manifest")
 	if err != nil {
 		t.Fatalf("failed to create test manifest: %s", err)
 	}
-	testManifestFile.Write([]byte(`
+	testManifestFile.WriteString(`
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
 	<imports>
@@ -50,170 +59,158 @@ func TestManifest(t *testing.T) {
 			internal="false" />
 	</packages>
 </manifest>
-`))
+`)
 	if err := testManifestFile.Close(); err != nil {
 		t.Fatal(err)
 	}
+	return testManifestFile.Name()
+}
 
-	runCommand := func(t *testing.T, cmd manifestCmd, args []string) (string, error) {
-		t.Helper()
+func TestManifest_Success(t *testing.T) {
+	t.Parallel()
 
-		// Set up a fake Jiri root to pass to our command.
-		fake := jiritest.NewFakeJiriRoot(t)
-
-		stdout, _, err := collectStdio(fake.X, args, cmd.run)
-		return stdout, err
+	var defaultPlatforms []string
+	for _, p := range cipd.DefaultPlatforms() {
+		defaultPlatforms = append(defaultPlatforms, p.String())
 	}
 
-	attributeValue := func(t *testing.T, cmd manifestCmd, args ...string) string {
-		stdout, err := runCommand(t, cmd, args)
-
-		// If an error occurred, fail.
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		return strings.Trim(stdout, " \n")
-	}
-
-	// Expects manifest to error when given args.
-	expectError := func(t *testing.T, cmd manifestCmd, args ...string) {
-		stdout, err := runCommand(t, cmd, args)
-
-		// Fail if no error was output.
-		if err == nil {
-			t.Errorf("expected an error, got %s", stdout)
-			return
-		}
-	}
-
-	t.Run("should fail if manifest file is missing", func(t *testing.T) {
-		t.Parallel()
-
-		expectError(t, manifestCmd{
-			ElementName: "the_import",
-			Template:    "{{.Name}}",
-		})
-
-		expectError(t, manifestCmd{
-			ElementName: "the_project",
-			Template:    "{{.Name}}",
-		})
-	})
-
-	t.Run("should fail if -attribute is missing", func(t *testing.T) {
-		t.Parallel()
-
-		expectError(t,
-			manifestCmd{ElementName: "the_import"},
-			testManifestFile.Name())
-
-		expectError(t,
-			manifestCmd{ElementName: "the_project"},
-			testManifestFile.Name())
-	})
-
-	t.Run("should fail if -element is missing", func(t *testing.T) {
-		t.Parallel()
-
-		expectError(t,
-			manifestCmd{Template: "{{.Name}}"},
-			testManifestFile.Name(),
-		)
-
-		expectError(t,
-			manifestCmd{Template: "{{.Name}}"},
-			testManifestFile.Name(),
-		)
-	})
-
-	t.Run("should read <project> attributes", func(t *testing.T) {
-		t.Parallel()
-
-		got := attributeValue(t, manifestCmd{
-			ElementName: "the_project",
-			Template: strings.Join([]string{
-				"{{.Name}}",
-				"{{.Remote}}",
-				"{{.Revision}}",
-				"{{.RemoteBranch}}",
-				"{{.Path}}",
-			}, "\n"),
-		}, testManifestFile.Name())
-		want := strings.Join(
-			[]string{
-				"the_project",
-				"https://fuchsia.googlesource.com/the_project",
-				"the_project_revision",
-				"the_project_remotebranch",
-				"path/to/the_project",
-			}, "\n")
-		if diff := cmp.Diff(want, got); diff != "" {
-			t.Errorf("Unexpected diff (-want +got):\n%s", diff)
-		}
-	})
-
-	t.Run("should read <import> attributes", func(t *testing.T) {
-		t.Parallel()
-
-		got := attributeValue(t, manifestCmd{
-			ElementName: "the_import",
-			Template: strings.Join(
-				[]string{
+	tests := []struct {
+		name string
+		cmd  manifestCmd
+		want string
+	}{
+		{
+			name: "should read <project> attributes",
+			cmd: manifestCmd{
+				ElementName: "the_project",
+				Template: strings.Join([]string{
 					"{{.Name}}",
 					"{{.Remote}}",
-					"{{.Manifest}}",
 					"{{.Revision}}",
 					"{{.RemoteBranch}}",
-				}, "\n",
-			),
-		}, testManifestFile.Name())
-		want := strings.Join(
-			[]string{
-				"the_import",
-				"https://fuchsia.googlesource.com/the_import",
-				"the_import_manifest",
-				"the_import_revision",
-				"the_import_remotebranch",
-			}, "\n",
-		)
-
-		if diff := cmp.Diff(want, got); diff != "" {
-			t.Errorf("Unexpected diff (-want +got):\n%s", diff)
-		}
-	})
-
-	t.Run("should read <package> attributes", func(t *testing.T) {
-		t.Parallel()
-
-		got := attributeValue(t, manifestCmd{
-			ElementName: "the_package/${platform}",
-			Template: strings.Join(
-				[]string{
-					"{{.Name}}",
-					"{{.Version}}",
 					"{{.Path}}",
-					"{{.Platforms}}",
-					"{{.Internal}}",
-				}, "\n",
-			),
-		}, testManifestFile.Name())
+				}, "\n"),
+			},
+			want: strings.Join(
+				[]string{
+					"the_project",
+					"https://fuchsia.googlesource.com/the_project",
+					"the_project_revision",
+					"the_project_remotebranch",
+					"path/to/the_project",
+				}, "\n"),
+		},
+		{
+			name: "should read <import> attributes",
+			cmd: manifestCmd{
+				ElementName: "the_import",
+				Template: strings.Join(
+					[]string{
+						"{{.Name}}",
+						"{{.Remote}}",
+						"{{.Manifest}}",
+						"{{.Revision}}",
+						"{{.RemoteBranch}}",
+					}, "\n"),
+			},
+			want: strings.Join(
+				[]string{
+					"the_import",
+					"https://fuchsia.googlesource.com/the_import",
+					"the_import_manifest",
+					"the_import_revision",
+					"the_import_remotebranch",
+				}, "\n"),
+		},
+		{
+			name: "should read <package> attributes",
+			cmd: manifestCmd{
+				ElementName: "the_package/${platform}",
+				Template: strings.Join(
+					[]string{
+						"{{.Name}}",
+						"{{.Version}}",
+						"{{.Path}}",
+						"{{.Platforms}}",
+						"{{.Internal}}",
+					}, "\n"),
+			},
+			want: strings.Join(
+				[]string{
+					"the_package/${platform}",
+					"the_package_version",
+					"path/to/the_package",
+					strings.Join(defaultPlatforms, ","),
+					"false",
+				}, "\n"),
+		},
+	}
 
-		var defaultPlatforms []string
-		for _, p := range cipd.DefaultPlatforms() {
-			defaultPlatforms = append(defaultPlatforms, p.String())
-		}
-		want := strings.Join(
-			[]string{
-				"the_package/${platform}",
-				"the_package_version",
-				"path/to/the_package",
-				strings.Join(defaultPlatforms, ","),
-				"false",
-			}, "\n")
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			testManifestFile := createTestManifestFile(t)
+			stdout, err := runCommand(t, test.cmd, []string{testManifestFile})
+			if err != nil {
+				t.Fatalf("unexpected error: %s", err)
+			}
+			got := strings.Trim(stdout, " \n")
+			if diff := cmp.Diff(test.want, got); diff != "" {
+				t.Errorf("Unexpected diff (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
 
-		if diff := cmp.Diff(want, got); diff != "" {
-			t.Errorf("Unexpected diff (-want +got):\n%s", diff)
-		}
-	})
+func TestManifest_Failure(t *testing.T) {
+	t.Parallel()
+	testManifestFile := createTestManifestFile(t)
+
+	tests := []struct {
+		name string
+		cmd  manifestCmd
+		args []string
+	}{
+		{
+			name: "should fail if manifest file is missing for import",
+			cmd: manifestCmd{
+				ElementName: "the_import",
+				Template:    "{{.Name}}",
+			},
+			args: []string{},
+		},
+		{
+			name: "should fail if manifest file is missing for project",
+			cmd: manifestCmd{
+				ElementName: "the_project",
+				Template:    "{{.Name}}",
+			},
+			args: []string{},
+		},
+		{
+			name: "should fail if -template is missing for import",
+			cmd:  manifestCmd{ElementName: "the_import"},
+			args: []string{testManifestFile},
+		},
+		{
+			name: "should fail if -template is missing for project",
+			cmd:  manifestCmd{ElementName: "the_project"},
+			args: []string{testManifestFile},
+		},
+		{
+			name: "should fail if -element is missing",
+			cmd:  manifestCmd{Template: "{{.Name}}"},
+			args: []string{testManifestFile},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			stdout, err := runCommand(t, test.cmd, test.args)
+			if err == nil {
+				t.Errorf("expected an error, got %s", stdout)
+			}
+		})
+	}
 }
