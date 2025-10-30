@@ -127,13 +127,13 @@ func TestCipdSnapshot(t *testing.T) {
 	// Setup fake packages
 	fake.AddPackage(project.Package{
 		Name:       "test_package",
-		Path:       "path-to-test-package",
+		RawPath:    "path-to-test-package",
 		Version:    "git_revision:05715c8fbbdb952ab38e50533a1b653445e74b40",
 		Attributes: "",
 	})
 	fake.AddPackage(project.Package{
 		Name:       "test_package_internal",
-		Path:       "path-to-test-package-internal",
+		RawPath:    "path-to-test-package-internal",
 		Version:    "git_revision:05715c8fbbdb952ab38e50533a1b653445e74b41",
 		Attributes: "",
 		Internal:   true,
